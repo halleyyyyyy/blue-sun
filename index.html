@@ -390,40 +390,40 @@
 <script>
 /* ================= Products ================= */
 const products = [
-  { img: 'p4',  alt: 'p4-hover', name: 'Imagination Flight Short Sleeve', color: 'dark green', price: 42 },
+  { img: 'p4',  alt: "p4-hover.png", name: 'Imagination Flight Short Sleeve', color: 'dark green', price: 42 },
   { img: 'p1',  name: 'Arc Logo Pocket Tee', color: 'Navy', price: 42, sold: true },
-  { img: 'p3',  alt: 'p3-hover', name: 'Logo 6-Panel Mesh Hat', color: 'Navy', price: 45, was: 55 },
-  { img: 'p2',  name: 'Night Flight Tee', color: 'Ash', price: 42 },
-  { img: 'p5',  name: 'Sun Logo Mesh Short', color: 'Forest', price: 58 },
-  { img: 'p6',  name: 'Sunburst Long Sleeve', color: 'Blush', price: 48 },
-  { img: 'p7',  name: 'Standard Long Sleeve', color: 'Brown', price: 48 },
-  { img: 'p8',  name: 'Sunrise Trucker', color: 'White / Yellow', price: 38 },
-  { img: 'p9',  name: 'Blue-Sun Water Bottle', color: 'Clear', price: 22 },
-  { img: 'p10', name: 'Sun Logo Tote', color: 'Lime', price: 28 },
-  { img: 'p11', name: 'Sun Logo Tote', color: 'Natural', price: 28 },
+  { img: 'p3',  alt: "p3-hover.png", name: 'Logo 6-Panel Mesh Hat', color: 'Navy', price: 45, was: 55 },
+  { img: 'p2', alt: 'p2-hover.jpg', name: 'Night Flight Tee', color: 'Ash', price: 42 },
+  { img: 'p5', alt: 'p5-hover.jpg', name: 'Sun Logo Mesh Short', color: 'Forest', price: 58 },
+  { img: 'p6', alt: 'p6-hover.jpg', name: 'Sunburst Long Sleeve', color: 'Blush', price: 48 },
+  { img: 'p7', alt: 'p7-hover.jpg', name: 'Standard Long Sleeve', color: 'Brown', price: 48 },
+  { img: 'p8', alt: 'p8-hover.jpg', name: 'Sunrise Trucker', color: 'White / Yellow', price: 38 },
+  { img: 'p9', alt: 'p9-hover.jpg', name: 'Blue-Sun Water Bottle', color: 'Clear', price: 22 },
+  { img: 'p10', alt: 'p10-hover.jpg', name: 'Sun Logo Tote', color: 'Lime', price: 28 },
+  { img: 'p11', alt: 'p11-hover.jpg', name: 'Sun Logo Tote', color: 'Natural', price: 28 },
   { img: 'p12', name: 'Sun Logo Tee', color: 'Charcoal', price: 42 },
-  { img: 'p13', name: 'Sun Logo Tee', color: 'White', price: 42 },
+  { img: 'p13', alt: 'p13-hover.jpg', name: 'Sun Logo Tee', color: 'White', price: 42 },
   { img: 'p14', name: 'Sun Logo Tee', color: 'Olive', price: 42, sold: true },
-  { img: 'p15', name: 'Shades Tee', color: 'White', price: 42 },
+  { img: 'p15', alt: 'p15-hover.jpg', name: 'Shades Tee', color: 'White', price: 42 },
   { img: 'p16', name: 'Shades Tee', color: 'Red', price: 42 },
-  { img: 'p17', name: 'Blue-Sun Slipmat (pair)', color: 'Black', price: 30 },
-  { img: 'p18', name: 'Sun Logo 6-Panel', color: 'Black', price: 36, was: 44 },
+  { img: 'p17', alt: 'p17-hover.jpg', name: 'Blue-Sun Slipmat (pair)', color: 'Black', price: 30 },
+  { img: 'p18', alt: 'p18-hover.jpg', name: 'Sun Logo 6-Panel', color: 'Black', price: 36, was: 44 },
   { img: 'p19', name: 'Record Store Hoodie', color: 'Black', price: 88 },
   { img: 'p20', name: 'Incense Sticks', color: 'Original', price: 14 },
-  { img: 'p21', name: 'Incense Sampler', color: '4 Pack', price: 40 },
-  { img: 'p22', name: 'Incense Sampler', color: 'Assorted', price: 40 },
-  { img: 'p23', name: 'Incense Refill Pouch', color: 'Original', price: 18 },
+  { img: 'p21', alt: 'p21-hover.jpg', name: 'Incense Sampler', color: '4 Pack', price: 40 },
+  { img: 'p22', alt: 'p22-hover.jpg', name: 'Incense Sampler', color: 'Assorted', price: 40 },
+  { img: 'p23', alt: 'p23-hover.jpg', name: 'Incense Refill Pouch', color: 'Original', price: 18 },
   { img: 'p24', name: 'Ceramic Incense Holder', color: 'White', price: 24 },
-  { img: 'p25', name: 'International Tote', color: 'Black', price: 30 },
-  { img: 'p26', name: 'International Tote', color: 'Natural', price: 30 },
-  { img: 'p27', name: 'Blue-Sun Radio Vol. 1', color: 'LP', price: 32 },
+  { img: 'p25', alt: 'p25-hover.jpg', name: 'International Tote', color: 'Black', price: 30 },
+  { img: 'p26', alt: 'p26-hover.jpg', name: 'International Tote', color: 'Natural', price: 30 },
+  { img: 'p27', alt: 'p27-hover.jpg', name: 'Blue-Sun Radio Vol. 1', color: 'LP', price: 32 },
 ];
 
 document.getElementById('grid').innerHTML = products.map(p => `
   <a class="card${p.sold ? ' sold' : ''}" href="#">
     <div class="media">
       <img src="assets/${p.img}.png" alt="${p.name}" loading="lazy">
-      ${p.alt ? `<img class="alt" src="assets/${p.alt}.png" alt="" loading="lazy">` : ''}
+      ${p.alt ? `<img class="alt" src="assets/${p.alt}" alt="" loading="lazy">` : ''}
       ${p.sold ? '<div class="veil"></div><div class="tag"><span class="t">sold out</span></div>' : ''}
     </div>
     <div class="info">
