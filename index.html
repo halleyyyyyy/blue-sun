@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue-Sun — Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  /* Brand fonts load from the viewer's machine if installed; web fallbacks otherwise. */
+  @font-face { font-family: "BS OCR"; src: local("OCR B Std"), local("OCRBStd"), local("OCR-B Std"), local("OCR B"); }
+  @font-face { font-family: "BS Carbon"; src: local("Carbon-14 Neo"), local("Carbon-14 Neo Regular"), url("assets/fonts/carbon-14-neo.ttf") format("truetype"); font-display: swap; }
+
+  :root {
+    --white: #fff;
+    --black: #000;
+    --grey: #8e8e8e;
+    --label-blue: #002a6e;
+    --brand-blue: #1079ae;
+    --ocr: "BS OCR", "Space Mono", ui-monospace, monospace;
+    --carbon: "BS Carbon", "Share Tech Mono", ui-monospace, monospace;
+    --pad: 32px;
+    --ease: cubic-bezier(.65, 0, .35, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--white); color: var(--black); font: 14px/1.2 var(--ocr); text-transform: uppercase; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-transform: inherit; }
+  img { display: block; }
+
+  /* ---------- Shared components ---------- */
+  /* Labels inside boxes: trim to cap height so caps sit on the optical center of the box. */
+  .t { display: block; line-height: 1; text-box: trim-both cap alphabetic; }
+  .nav-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 24px; padding: 0 12px; background: var(--label-blue); color: var(--white);
+    font: 16px/1 var(--carbon); text-transform: uppercase; white-space: nowrap;
+    transition: background-color .15s;
+  }
+  .nav-link:hover, .nav-link:focus-visible { background: var(--black); }
+  .nav-link.info { min-width: 93px; padding-inline: 16px; }
+  /* Carbon-14's caps sit ~1px above the baseline its metrics report; nudge to the true optical center. */
+  .nav-link .t { transform: translateY(0.06em); }
+  .newsletter .nav-link .t { transform: none; }
+
+  .cta { font: 14px/1 var(--ocr); color: var(--black); white-space: nowrap; transition: color .15s; }
+  .cta.muted { color: var(--grey); }
+  .cta:hover, .cta:focus-visible { color: var(--label-blue); }
+  .sep { color: var(--grey); line-height: 1; }
+
+  /* ---------- Pencil banner + hero ---------- */
+  .pencil {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 1;
+    height: 24px; display: flex; align-items: center; justify-content: center;
+    background: var(--label-blue); color: var(--white); line-height: 1; padding: 0 12px;
+  }
+  .hero { position: fixed; inset: 0 0 auto; height: 100vh; height: 100svh; z-index: 0; overflow: hidden; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+  /* Page content starts so the nav sits flush with the bottom of the first screen, then scrolls over the hero. */
+  .page { position: relative; z-index: 1; margin-top: calc(100vh - 173px); margin-top: calc(100svh - 173px); }
+  /* White behind everything that scrolls over the hero, so the clear (collapsed) nav never reveals the hero */
+  .page { background: var(--white); }
+
+  /* ---------- Desktop nav ---------- */
+  .nav { position: sticky; top: 0; z-index: 20; height: 173px; pointer-events: none; }
+  .nav-bg { position: absolute; inset: 0 0 auto; height: 173px; background: var(--white); transition: opacity .45s var(--ease); }
+  /* just the logo = clear background; white fades back in with the links */
+  .nav.collapsed .nav-bg { opacity: 0; }
+  .nav-top {
+    position: absolute; left: 0; right: 0; top: 16px; height: 76px; z-index: 3;
+    pointer-events: none;
+  }
+  .nav-top > * { pointer-events: auto; }
+  /* window that starts at the logo's bottom edge: rows sliding up disappear under the logo */
+  .nav-clip {
+    position: absolute; left: 0; right: 0; top: 92px; height: 81px; overflow: hidden; z-index: 2; pointer-events: none;
+  }
+  .logo { position: absolute; left: 50%; top: 0; width: 142px; height: 76px; transform: translateX(-50%); }
+  .logo .mark { position: absolute; left: 10.71%; right: 10.71%; top: 0; bottom: 32.18%; width: 78.58%; height: 67.82%; }
+  .logo .word { position: absolute; left: 0; right: 0; top: 73.05%; width: 100%; height: 26.95%; }
+  .nav-top .cart { position: absolute; right: var(--pad); top: 0; }
+  .nav-rows {
+    position: absolute; left: 0; right: 0; top: 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    /* sliding back in: fade up alongside the white background, a beat behind the slide */
+    transition: transform .45s var(--ease), opacity .4s ease .08s; pointer-events: auto;
+  }
+  /* links slide up underneath the logo block */
+  /* sliding out: fade quickly so they're gone as they tuck under the logo */
+  .nav.collapsed .nav-rows { transform: translateY(-79px); opacity: 0; pointer-events: none; transition: transform .45s var(--ease), opacity .25s ease; }
+  .nav-rows .links, .nav-rows .socials { display: flex; align-items: center; gap: 16px; }
+  .menu-toggle { display: none; }
+
+  /* ---------- Product grid ---------- */
+  .grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 15px; row-gap: 16px; padding: 64px var(--pad) 0; align-items: start;
+  }
+  .card { display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+  .card .media { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--white); }
+  .card .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card .media .alt { opacity: 0; transition: opacity .2s; }
+  .card .media .veil { position: absolute; inset: 0; background: rgba(255,255,255,.5); opacity: 0; transition: opacity .2s; }
+  .tag {
+    position: absolute; left: 50%; top: calc(50% + .5px); transform: translate(-50%, -50%);
+    height: 24px; padding: 0 12px; display: flex; align-items: center; background: var(--black); color: var(--white);
+    line-height: 1; white-space: nowrap; opacity: 0; transition: opacity .2s;
+  }
+  .card .info { opacity: 0; transition: opacity .2s; }
+  .card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card .sub { color: var(--grey); }
+  .card .price { white-space: nowrap; display: flex; gap: 8px; }
+  .card .was { color: var(--grey); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .card .now, .card .soldout { color: var(--brand-blue); }
+
+  .card:hover .info, .card:focus-visible .info { opacity: 1; }
+  .card:hover .alt, .card:focus-visible .alt { opacity: 1; }
+  .card.sold:hover .veil, .card.sold:hover .tag,
+  .card.sold:focus-visible .veil, .card.sold:focus-visible .tag { opacity: 1; }
+  @media (hover: none) { .card .info { opacity: 1; } }
+
+  /* ---------- Footer ---------- */
+  .footer { display: flex; justify-content: space-between; align-items: stretch; padding: 64px var(--pad) 16px; gap: 32px; }
+  /* Left: full-width slipmat with the controls directly beneath it */
+  .deck { width: 402px; flex: none; display: flex; flex-direction: column; align-self: flex-start; }
+  .deck .platter { display: flex; justify-content: center; }
+  .slipmat {
+    width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+    will-change: transform;
+  }
+  .slipmat.grabbing { cursor: grabbing; }
+  .slipmat img { width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+  .controls { display: flex; flex-direction: column; gap: 16px; width: 140px; }
+  .controls .line { display: flex; align-items: center; gap: 8px; line-height: 1; text-transform: none; }
+  .controls button { line-height: 1; color: var(--grey); transition: color .15s; }
+  .controls button[aria-pressed="true"] { color: var(--black); }
+  .controls button:hover, .controls button:focus-visible { color: var(--label-blue); }
+  .controls .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--grey); }
+
+  /* Right: stretches to the deck's height; links at top, newsletter + legal pinned to the bottom */
+  .foot-main { width: 912px; max-width: 100%; display: flex; flex-direction: column; gap: 32px; }
+  .foot-main .newsletter { margin-top: auto; }
+  .rule { height: 1px; background: var(--black); }
+  .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 132px; margin-top: 16px; }
+  .foot-col { display: flex; flex-direction: column; gap: 32px; }
+  .foot-col:first-child { width: 216px; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; }
+  .item-head img { width: 8px; height: 17px; }
+  .item-val { display: block; color: var(--grey); text-align: right; }
+  a.item-val:hover { color: var(--label-blue); }
+  .hours-row { display: flex; justify-content: space-between; color: var(--grey); }
+
+  .newsletter { display: flex; flex-direction: column; gap: 8px; }
+  .newsletter form { display: flex; gap: 8px; }
+  .newsletter input {
+    flex: 1; min-width: 0; height: 40px; padding: 8px 12px; border: 1px solid var(--black); border-radius: 0;
+    font: 14px/1 var(--ocr); text-transform: uppercase; color: var(--black); background: var(--white); outline: none;
+  }
+  .newsletter input::placeholder { color: var(--grey); }
+  .newsletter input:focus { border-color: var(--label-blue); }
+  .newsletter .nav-link { height: 40px; font: 14px/1 var(--ocr); padding: 0 12px; }
+
+  .legal { display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .legal .cta { color: var(--grey); }
+  .legal .cta:hover { color: var(--label-blue); }
+
+  /* ---------- Mobile menu overlay ---------- */
+  .mobile-menu { display: none; }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer { flex-direction: column-reverse; }
+    .foot-main { width: 100%; }
+    .foot-main .newsletter { margin-top: 32px; }
+    .deck { align-self: auto; }
+    .foot-cols { column-gap: 48px; }
+    .foot-col:first-child { width: auto; }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 720px) {
+    :root { --pad: 16px; }
+    .page { margin-top: calc(100vh - 96px); margin-top: calc(100svh - 96px); }
+    .nav-clip { display: none; }
+    /* Nav keeps a fixed 96px footprint (no layout shift); only the white bar shrinks to 56px. */
+    .nav { height: 96px; }
+    .nav-bg { height: 96px; transition: height .3s var(--ease); opacity: 1 !important; }
+    .nav.collapsed .nav-bg { height: 56px; }
+    .nav-rows { display: none; }
+    .nav-top { top: 0; height: 96px; background: transparent; display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 0; transition: height .3s var(--ease); }
+    .nav.collapsed .nav-top { height: 56px; padding-top: 16px; }
+    .nav-top .cart { position: static; }
+    .menu-toggle { display: block; line-height: 1; }
+    .logo { width: 120px; height: 64px; top: 16px; transition: width .3s var(--ease), height .3s var(--ease), top .3s var(--ease); }
+    .nav.collapsed .logo { width: 74px; height: 40px; top: 8px; }
+
+    .grid { grid-template-columns: 1fr; padding-top: 16px; row-gap: 24px; }
+
+    .footer { flex-direction: column; gap: 48px; padding-top: 48px; }
+    .foot-main { display: contents; }
+    .foot-links { order: 1; }
+    .newsletter, .foot-main .newsletter { order: 2; margin-top: 0; }
+    .deck { order: 3; width: 100%; height: auto; gap: 24px; }
+    .deck .platter { justify-content: center; }
+    .slipmat { width: 100%; height: auto; }
+    .legal-wrap { order: 4; }
+    .foot-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 32px; }
+    .foot-col { display: contents; }
+    .item { display: flex; flex-direction: column; }
+    .item-head { flex-direction: column; align-items: flex-start; }
+    .item-val { text-align: left; }
+    .hours-row { justify-content: flex-start; flex-wrap: wrap; column-gap: 6px; }
+    .hours-row span { white-space: nowrap; }
+    .legal { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; }
+    .legal .sep { display: none; }
+    .legal .human { grid-column: 2; grid-row: 1; }
+
+    .mobile-menu {
+      display: flex; position: fixed; inset: 0; z-index: 50; background: var(--white);
+      flex-direction: column; justify-content: space-between; align-items: center; padding-bottom: 32px;
+      opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+    }
+    .mobile-menu.open { opacity: 1; visibility: visible; }
+    .mobile-menu .bar { position: relative; width: 100%; height: 48px; display: flex; justify-content: space-between; padding: 16px; }
+    .mobile-menu .bar button, .mobile-menu .bar .cta { line-height: 1; }
+    .mobile-menu .logo { width: 75px; height: 40px; top: 8px; }
+    .mobile-menu .links { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .mobile-menu .links > * { transform: translateY(12px); opacity: 0; transition: transform .4s var(--ease), opacity .4s; }
+    .mobile-menu.open .links > * { transform: none; opacity: 1; }
+    .mobile-menu.open .links > *:nth-child(2) { transition-delay: .05s; }
+    .mobile-menu.open .links > *:nth-child(3) { transition-delay: .1s; }
+    .mobile-menu .socials { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    body.menu-open { overflow: hidden; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-bg, .nav-rows, .logo, .nav-top { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="pencil"><span class="t">25% off for black friday</span></div>
+  <img src="assets/hero.png" alt="Inside the Blue-Sun store">
+</div>
+
+<div class="page">
+<header class="nav" id="nav">
+  <div class="nav-bg"></div>
+  <div class="nav-clip"><div class="nav-rows">
+    <nav class="links" aria-label="Primary">
+      <a class="nav-link" href="#store"><span class="t">Store</span></a>
+      <a class="nav-link" href="#"><span class="t">sell your vinyl</span></a>
+      <a class="nav-link info" href="#"><span class="t">Info</span></a>
+    </nav>
+    <div class="socials">
+      <a class="cta muted" href="#">discogs</a><span class="sep">//</span>
+      <a class="cta muted" href="#">instagram</a><span class="sep">//</span>
+      <a class="cta muted" href="#">soundcloud</a>
+    </div>
+  </div></div>
+  <div class="nav-top">
+    <button class="menu-toggle cta" id="menuOpen" aria-expanded="false" aria-controls="mobileMenu">Menu +</button>
+    <a class="logo" href="#" aria-label="Blue-Sun home">
+      <img class="mark" src="assets/logo-mark.svg" alt="">
+      <img class="word" src="assets/logo-word.svg" alt="">
+    </a>
+    <a class="cta cart" href="#">cart [ 0 ]</a>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="bar">
+    <button class="cta" id="menuClose">Menu -</button>
+    <a class="logo" href="#" aria-label="Blue-Sun home">
+      <img class="mark" src="assets/logo-mark.svg" alt="">
+      <img class="word" src="assets/logo-word.svg" alt="">
+    </a>
+    <a class="cta" href="#">cart [ 0 ]</a>
+  </div>
+  <nav class="links" aria-label="Mobile">
+    <a class="nav-link" href="#store"><span class="t">Store</span></a>
+    <a class="nav-link" href="#"><span class="t">sell your vinyl</span></a>
+    <a class="nav-link info" href="#"><span class="t">Info</span></a>
+  </nav>
+  <div class="socials">
+    <a class="cta muted" href="#">discogs</a>
+    <a class="cta muted" href="#">instagram</a>
+    <a class="cta muted" href="#">soundcloud</a>
+  </div>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<footer class="footer">
+  <div class="deck">
+    <div class="platter">
+      <div class="slipmat" id="slipmat" role="img" aria-label="Blue-Sun slipmat. Drag to scratch.">
+        <img src="assets/slipmat.svg" alt="" draggable="false">
+      </div>
+    </div>
+    <div class="controls">
+      <div class="line">
+        <button id="btnStart" aria-pressed="true">start</button>
+        <span class="dot"></span>
+        <button id="btnStop" aria-pressed="false">stop</button>
+      </div>
+      <div class="line">
+        <button id="btn33" aria-pressed="true" aria-label="33 RPM">[ 33 ]</button>
+        <button id="btn45" aria-pressed="false" aria-label="45 RPM">[ 45 ]</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-main">
+    <div class="foot-links">
+      <div class="rule"></div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>visit blue-sun</span></div>
+            <div class="item-val">400 S. 2nd St.</div>
+            <div class="item-val">store #1</div>
+            <div class="item-val">brooklyn, ny 11211</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>hours</span></div>
+            <div class="hours-row"><span>Mon:</span><span>12pm - 6pm</span></div>
+            <div class="hours-row"><span>tues:</span><span>closed</span></div>
+            <div class="hours-row"><span>wed - sun:</span><span>12pm - 8pm</span></div>
+          </div>
+        </div>
+        <div class="foot-col">
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>phone</span></div>
+            <a class="item-val" href="tel:+19293878244">(929) 387-8244</a>
+          </div>
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>general email</span></div>
+            <a class="item-val" href="#">info@bluesun.nyc</a>
+          </div>
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>order inqueries</span></div>
+            <a class="item-val" href="#">orders@bluesun.nyc</a>
+          </div>
+        </div>
+        <div class="foot-col">
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>instagram</span></div>
+            <a class="item-val" href="#">@bluesun.nyc</a>
+          </div>
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>discogs</span></div>
+            <a class="item-val" href="#">Blue-Sun</a>
+          </div>
+          <div class="item">
+            <div class="item-head"><img src="assets/arrow.svg" alt=""><span>soundcloud</span></div>
+            <a class="item-val" href="#">Blue-Sun radio</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="newsletter">
+      <label for="email">sign up for our newsletter</label>
+      <form onsubmit="event.preventDefault(); this.querySelector('input').value=''; this.querySelector('input').placeholder='thanks!';">
+        <input id="email" type="email" placeholder="enter email" autocomplete="off">
+        <button class="nav-link" type="submit"><span class="t">submit</span></button>
+      </form>
+    </div>
+
+    <div class="legal-wrap">
+      <div class="rule"></div>
+      <div class="legal">
+        <span class="cta">©2026 Blue-Sun</span><span class="sep">//</span>
+        <a class="cta" href="#">Shipping &amp; returns</a><span class="sep">//</span>
+        <a class="cta" href="#">Privacy</a><span class="sep">//</span>
+        <a class="cta" href="#">Terms of use</a><span class="sep">//</span>
+        <a class="cta human" href="#">site by human</a>
+      </div>
+    </div>
+  </div>
+</footer>
+</div>
+
+<script>
+/* ================= Products ================= */
+const products = [
+  { img: 'p4',  alt: 'p4-hover', name: 'Imagination Flight Short Sleeve', color: 'dark green', price: 42 },
+  { img: 'p1',  name: 'Arc Logo Pocket Tee', color: 'Navy', price: 42, sold: true },
+  { img: 'p3',  alt: 'p3-hover', name: 'Logo 6-Panel Mesh Hat', color: 'Navy', price: 45, was: 55 },
+  { img: 'p2',  name: 'Night Flight Tee', color: 'Ash', price: 42 },
+  { img: 'p5',  name: 'Sun Logo Mesh Short', color: 'Forest', price: 58 },
+  { img: 'p6',  name: 'Sunburst Long Sleeve', color: 'Blush', price: 48 },
+  { img: 'p7',  name: 'Standard Long Sleeve', color: 'Brown', price: 48 },
+  { img: 'p8',  name: 'Sunrise Trucker', color: 'White / Yellow', price: 38 },
+  { img: 'p9',  name: 'Blue-Sun Water Bottle', color: 'Clear', price: 22 },
+  { img: 'p10', name: 'Sun Logo Tote', color: 'Lime', price: 28 },
+  { img: 'p11', name: 'Sun Logo Tote', color: 'Natural', price: 28 },
+  { img: 'p12', name: 'Sun Logo Tee', color: 'Charcoal', price: 42 },
+  { img: 'p13', name: 'Sun Logo Tee', color: 'White', price: 42 },
+  { img: 'p14', name: 'Sun Logo Tee', color: 'Olive', price: 42, sold: true },
+  { img: 'p15', name: 'Shades Tee', color: 'White', price: 42 },
+  { img: 'p16', name: 'Shades Tee', color: 'Red', price: 42 },
+  { img: 'p17', name: 'Blue-Sun Slipmat (pair)', color: 'Black', price: 30 },
+  { img: 'p18', name: 'Sun Logo 6-Panel', color: 'Black', price: 36, was: 44 },
+  { img: 'p19', name: 'Record Store Hoodie', color: 'Black', price: 88 },
+  { img: 'p20', name: 'Incense Sticks', color: 'Original', price: 14 },
+  { img: 'p21', name: 'Incense Sampler', color: '4 Pack', price: 40 },
+  { img: 'p22', name: 'Incense Sampler', color: 'Assorted', price: 40 },
+  { img: 'p23', name: 'Incense Refill Pouch', color: 'Original', price: 18 },
+  { img: 'p24', name: 'Ceramic Incense Holder', color: 'White', price: 24 },
+  { img: 'p25', name: 'International Tote', color: 'Black', price: 30 },
+  { img: 'p26', name: 'International Tote', color: 'Natural', price: 30 },
+  { img: 'p27', name: 'Blue-Sun Radio Vol. 1', color: 'LP', price: 32 },
+];
+
+document.getElementById('grid').innerHTML = products.map(p => `
+  <a class="card${p.sold ? ' sold' : ''}" href="#">
+    <div class="media">
+      <img src="assets/${p.img}.png" alt="${p.name}" loading="lazy">
+      ${p.alt ? `<img class="alt" src="assets/${p.alt}.png" alt="" loading="lazy">` : ''}
+      ${p.sold ? '<div class="veil"></div><div class="tag"><span class="t">sold out</span></div>' : ''}
+    </div>
+    <div class="info">
+      <div>${p.name}</div>
+      <div class="row">
+        <span class="sub">${p.color}</span>
+        ${p.sold ? '<span class="soldout">sold out</span>'
+          : p.was ? `<span class="price"><span class="was">$${p.was}</span><span class="now">$${p.price}</span></span>`
+          : `<span class="sub">$${p.price}</span>`}
+      </div>
+    </div>
+  </a>`).join('');
+
+/* ================= Nav: collapse on scroll down, expand on scroll up ================= */
+(() => {
+  const nav = document.getElementById('nav');
+  let lastY = window.scrollY, ticking = false;
+  const update = () => {
+    const y = window.scrollY;
+    const stuck = nav.getBoundingClientRect().top <= 0.5;
+    const dy = y - lastY;
+    if (!stuck) nav.classList.remove('collapsed');
+    else if (dy > 4) nav.classList.add('collapsed');      // scrolling down
+    else if (dy < -4) nav.classList.remove('collapsed');  // scrolling up
+    if (Math.abs(dy) > 4 || !stuck) lastY = y;
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+
+  // Mobile menu
+  const menu = document.getElementById('mobileMenu');
+  const openBtn = document.getElementById('menuOpen');
+  const setMenu = open => {
+    menu.classList.toggle('open', open);
+    menu.setAttribute('aria-hidden', String(!open));
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-open', open);
+  };
+  openBtn.addEventListener('click', () => setMenu(true));
+  document.getElementById('menuClose').addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  matchMedia('(min-width: 721px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+  // "Store" → top of the store: the point where the nav docks and the product grid starts right below it.
+  document.querySelectorAll('a[href="#store"]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    setMenu(false);
+    const top = document.querySelector('.page').getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+})();
+
+/* ================= Slipmat turntable ================= */
+(() => {
+  const mat = document.getElementById('slipmat');
+  const btn = {
+    start: document.getElementById('btnStart'), stop: document.getElementById('btnStop'),
+    s33: document.getElementById('btn33'), s45: document.getElementById('btn45'),
+  };
+
+  // Platter speeds keep the real 33⅓ : 45 ratio, scaled by SPEED_FEEL so the mat reads calmer on screen.
+  // SPEED_FEEL = 1 is true record speed (33⅓ RPM = 200°/s, 45 RPM = 270°/s).
+  const SPEED_FEEL = 0.5;
+  const RPM = { 33: 100 / 3, 45: 45 };
+  const degPerSec = rpm => rpm * 360 / 60 * SPEED_FEEL;
+
+  // Direct-drive feel: quick motor spin-up, slightly slower brake when stopped.
+  const SPIN_UP_TAU = 0.28;  // seconds (time constant)
+  const BRAKE_TAU = 0.45;
+
+  const state = { running: true, rpm: 33, angle: 0, vel: 0, dragging: false };
+  // Start from rest so the first spin-up is visible.
+
+  function syncButtons() {
+    btn.start.setAttribute('aria-pressed', String(state.running));
+    btn.stop.setAttribute('aria-pressed', String(!state.running));
+    btn.s33.setAttribute('aria-pressed', String(state.rpm === 33));
+    btn.s45.setAttribute('aria-pressed', String(state.rpm === 45));
+  }
+  btn.start.onclick = () => { state.running = true; syncButtons(); };
+  btn.stop.onclick  = () => { state.running = false; syncButtons(); };
+  // Choosing a speed also starts the platter, like pressing 45 on a deck.
+  btn.s33.onclick = () => { state.rpm = 33; state.running = true; syncButtons(); };
+  btn.s45.onclick = () => { state.rpm = 45; state.running = true; syncButtons(); };
+  syncButtons();
+
+  /* ---- Scratch audio: a looping sample played forward/backward at drag speed ---- */
+  let audio = null;
+  function initAudio() {
+    if (audio) return audio;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const ctx = new AC();
+    const sr = ctx.sampleRate, len = Math.floor(sr * 1.6);
+    const fwd = ctx.createBuffer(1, len, sr);
+    const d = fwd.getChannelData(0);
+    // A vocal-ish "ahh" with a pitch glide + breathy noise, so scratching it sounds like a scratch.
+    let ph = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const f = 140 + 90 * Math.sin(t * 2.1) + 40 * Math.sin(t * 7.3);
+      ph += (2 * Math.PI * f) / sr;
+      let s = 0;
+      for (let h = 1; h <= 12; h++) {
+        const hf = f * h;
+        const formant = Math.exp(-Math.pow((hf - 700) / 300, 2)) + 0.6 * Math.exp(-Math.pow((hf - 1200) / 350, 2)) + 0.25;
+        s += Math.sin(ph * h) * formant / h;
+      }
+      const env = 0.6 + 0.4 * Math.sin(t * 9.0) * Math.sin(t * 3.3);
+      d[i] = (s * 0.35 + (Math.random() * 2 - 1) * 0.08) * env;
+    }
+    const rev = ctx.createBuffer(1, len, sr);
+    rev.getChannelData(0).set(Array.from(d).reverse());
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.value = 3000;
+    const master = ctx.createGain(); master.gain.value = 0.5;
+    filter.connect(master).connect(ctx.destination);
+
+    const make = buf => {
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const g = ctx.createGain(); g.gain.value = 0;
+      src.connect(g).connect(filter); src.start();
+      return { src, g };
+    };
+    audio = { ctx, f: make(fwd), r: make(rev), filter };
+    return audio;
+  }
+  function setScratchSound(vel) {
+    if (!audio) return;
+    const t = audio.ctx.currentTime;
+    const base = degPerSec(RPM[33]);
+    const speed = Math.min(Math.abs(vel) / base, 4);
+    const rate = Math.max(0.05, speed);
+    const level = Math.min(1, speed * 1.2);
+    const fwd = vel >= 0;
+    audio.f.src.playbackRate.setTargetAtTime(rate, t, 0.01);
+    audio.r.src.playbackRate.setTargetAtTime(rate, t, 0.01);
+    audio.f.g.gain.setTargetAtTime(fwd ? level : 0, t, 0.012);
+    audio.r.g.gain.setTargetAtTime(fwd ? 0 : level, t, 0.012);
+    audio.filter.frequency.setTargetAtTime(800 + 2600 * Math.min(speed, 1.5), t, 0.02);
+  }
+  function silence() {
+    if (!audio) return;
+    const t = audio.ctx.currentTime;
+    audio.f.g.gain.setTargetAtTime(0, t, 0.03);
+    audio.r.g.gain.setTargetAtTime(0, t, 0.03);
+  }
+
+  /* ---- Dragging ---- */
+  let grabAngle = 0, lastPointerAngle = 0, samples = [];
+  const pointerAngle = e => {
+    const r = mat.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+  };
+  const unwrap = (a, prev) => { let d = a - prev; while (d > 180) d -= 360; while (d < -180) d += 360; return prev + d; };
+
+  mat.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try { mat.setPointerCapture(e.pointerId); } catch (_) {}
+    state.dragging = true;
+    mat.classList.add('grabbing');
+    lastPointerAngle = pointerAngle(e);
+    grabAngle = state.angle;
+    samples = [{ t: performance.now(), a: state.angle }];
+    const a = initAudio();
+    if (a && a.ctx.state === 'suspended') a.ctx.resume();
+  });
+  mat.addEventListener('pointermove', e => {
+    if (!state.dragging) return;
+    const a = unwrap(pointerAngle(e), lastPointerAngle);
+    state.angle += a - lastPointerAngle;
+    lastPointerAngle = a;
+  });
+  const release = e => {
+    if (!state.dragging) return;
+    state.dragging = false;
+    mat.classList.remove('grabbing');
+    // Hand-off: platter keeps the velocity of the last flick, then the motor pulls it back to speed.
+    const now = performance.now();
+    const recent = samples.filter(s => now - s.t < 80);
+    if (recent.length > 1) {
+      const a = recent[0], b = recent[recent.length - 1];
+      const dt = (b.t - a.t) / 1000;
+      if (dt > 0) state.vel = (b.a - a.a) / dt;
+    } else state.vel = 0;
+    silence();
+  };
+  mat.addEventListener('pointerup', release);
+  mat.addEventListener('pointercancel', release);
+
+  /* ---- Animation loop ---- */
+  let prevT = performance.now(), prevAngle = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - prevT) / 1000);
+    prevT = now;
+    if (state.dragging) {
+      samples.push({ t: now, a: state.angle });
+      if (samples.length > 12) samples.shift();
+      const v = dt > 0 ? (state.angle - prevAngle) / dt : 0;
+      // smooth the measured hand velocity a touch for the audio
+      state.vel += (v - state.vel) * 0.5;
+      setScratchSound(state.vel);
+    } else {
+      const target = state.running ? degPerSec(RPM[state.rpm]) : 0;
+      const tau = state.running ? SPIN_UP_TAU : BRAKE_TAU;
+      state.vel += (target - state.vel) * (1 - Math.exp(-dt / tau));
+      if (!state.running && Math.abs(state.vel) < 0.5) state.vel = 0;
+      state.angle += state.vel * dt;
+    }
+    prevAngle = state.angle;
+    mat.style.transform = `rotate(${(state.angle % 360).toFixed(3)}deg)`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
