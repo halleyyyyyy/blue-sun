@@ -401,14 +401,12 @@ const products = [
   { img: 'p9', alt: 'p9-hover.jpg', name: 'Blue-Sun Water Bottle', color: 'Clear', price: 22 },
   { img: 'p10', alt: 'p10-hover.jpg', name: 'Sun Logo Tote', color: 'Lime', price: 28 },
   { img: 'p11', alt: 'p11-hover.jpg', name: 'Sun Logo Tote', color: 'Natural', price: 28 },
-  { img: 'p12', name: 'Sun Logo Tee', color: 'Charcoal', price: 42 },
   { img: 'p13', alt: 'p13-hover.jpg', name: 'Sun Logo Tee', color: 'White', price: 42 },
-  { img: 'p14', name: 'Sun Logo Tee', color: 'Olive', price: 42, sold: true },
   { img: 'p15', alt: 'p15-hover.jpg', name: 'Shades Tee', color: 'White', price: 42 },
-  { img: 'p16', name: 'Shades Tee', color: 'Red', price: 42 },
   { img: 'p17', alt: 'p17-hover.jpg', name: 'Blue-Sun Slipmat (pair)', color: 'Black', price: 30 },
   { img: 'p18', alt: 'p18-hover.jpg', name: 'Sun Logo 6-Panel', color: 'Black', price: 36, was: 44 },
-  { img: 'p19', name: 'Record Store Hoodie', color: 'Black', price: 88 },
+  { img: 'zip-black.jpg', alt: 'zip-black-hover.jpg', name: 'Zip-Up Hooded Sweatshirt', color: 'Black', price: 78 },
+  { img: 'zip-grey.jpg', alt: 'zip-grey-hover.jpg', name: 'Zip-Up Hooded Sweatshirt', color: 'Heather Grey', price: 78 },
   { img: 'p20', name: 'Incense Sticks', color: 'Original', price: 14 },
   { img: 'p21', alt: 'p21-hover.jpg', name: 'Incense Sampler', color: '4 Pack', price: 40 },
   { img: 'p22', alt: 'p22-hover.jpg', name: 'Incense Sampler', color: 'Assorted', price: 40 },
@@ -422,7 +420,7 @@ const products = [
 document.getElementById('grid').innerHTML = products.map(p => `
   <a class="card${p.sold ? ' sold' : ''}" href="#">
     <div class="media">
-      <img src="assets/${p.img}.png" alt="${p.name}" loading="lazy">
+      <img src="assets/${p.img.includes('.') ? p.img : p.img + '.png'}" alt="${p.name}" loading="lazy">
       ${p.alt ? `<img class="alt" src="assets/${p.alt}" alt="" loading="lazy">` : ''}
       ${p.sold ? '<div class="veil"></div><div class="tag"><span class="t">sold out</span></div>' : ''}
     </div>
