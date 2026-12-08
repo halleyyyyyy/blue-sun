@@ -474,6 +474,27 @@
   .carousel .frame { position: absolute; inset: 0; }
   @media (max-width: 720px) { .carousel .frame { position: relative; inset: auto; } }
 
+  /* ================= Text pages: Shipping & Returns, Privacy & Legal ================= */
+  /* desktop: text sits in the middle third, with 32px extra air under the nav */
+  .doc { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; padding: 16px var(--pad) 0; }
+  body.is-shipping #shippingPage, body.is-privacy #privacyPage { display: grid; }
+  .doc-body { grid-column: 2; padding-top: 32px; display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+  .doc-block { display: flex; flex-direction: column; gap: 16px; }
+  .doc .meta { color: var(--grey); }
+  /* long-form legal copy: sentence case, a touch tighter and taller-leaded than the uppercase UI text */
+  .prose { display: flex; flex-direction: column; gap: 16px; }
+  .prose > :not(h2) { text-transform: none; line-height: 1.3; letter-spacing: -0.1em; }
+  .prose h2 { font: inherit; }
+  .prose a { text-decoration: underline; text-underline-offset: 2px; }
+  .prose a:hover { color: var(--label-blue); }
+  .prose ol { list-style: decimal; padding-left: 21px; }
+  .prose ul { list-style: none; }
+  .prose ul li::before { content: "- "; }
+  @media (max-width: 720px) {
+    .doc { grid-template-columns: 1fr; }
+    .doc-body { grid-column: 1; padding-top: 0; }
+  }
+
   /* ================= Radio (SoundCloud) ================= */
   .radio { display: none; flex-direction: column; gap: 32px; padding: 16px var(--pad) 0; }
   body.is-radio .radio { display: flex; }
@@ -493,7 +514,7 @@
   .pp button { color: var(--grey); line-height: 1; transition: color .15s; }
   .pp button[aria-pressed="true"] { color: var(--black); }
   .pp button:hover, .pp button:focus-visible { color: var(--label-blue); }
-  .player .visit { grid-area: visit; justify-self: end; }
+  .player .visit { grid-area: visit; justify-self: end; display: flex; align-items: center; gap: 8px; }
 
   /* Once the player scrolls under the nav it moves into this strip, which slides in and out with the nav links */
   .nav-dock {
@@ -678,6 +699,41 @@
   </div>
 </main>
 
+<main class="doc" id="shippingPage">
+  <div class="doc-body">
+    <section class="doc-block">
+      <h1 class="label-box">shipping</h1>
+      <p>shipping is only available within the usa (continental 48 states)</p>
+      <p>all orders will be processed and shipped within 3 business days of purchase</p>
+    </section>
+    <section class="doc-block">
+      <h2 class="label-box">returns</h2>
+      <p>all sales final // no returns</p>
+      <p>contact <a href="mailto:orders@bluesun.nyc">orders@bluesun.nyc</a> if you have any questions with your order, or if there are any issues with your order or received items.</p>
+    </section>
+  </div>
+</main>
+
+<main class="doc" id="privacyPage">
+  <div class="doc-body">
+    <section class="doc-block">
+      <h1 class="label-box">privacy policy</h1>
+      <p class="meta">last updated xx/xx/xxxx</p>
+    </section>
+    <section class="prose">
+      <h2>section header</h2>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum <a href="#privacy">link style</a>.</p>
+    </section>
+    <section class="prose">
+      <h2>section header</h2>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+      <ul><li>Bullet</li><li>Bullet</li><li>Bullet</li></ul>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+      <ol><li>Numbered list</li><li>Numbered list</li><li>Numbered list</li></ol>
+    </section>
+  </div>
+</main>
+
 <main class="radio" id="radioPage">
   <div class="player-slot" id="playerSlot"><div class="player" id="player">
     <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Nothing playing">
@@ -688,7 +744,7 @@
       <button id="ppPlay" aria-pressed="false">[ play ]</button>
       <button id="ppPause" aria-pressed="false">[ pause ]</button>
     </div>
-    <a class="cta visit" href="https://soundcloud.com/bluesunradio" target="_blank" rel="noopener">visit our soundcloud page</a>
+    <a class="cta visit" href="https://soundcloud.com/bluesunradio" target="_blank" rel="noopener">visit our soundcloud page<span class="ne" aria-hidden="true"></span></a>
   </div></div>
   <div class="radio-grid" id="radioGrid"></div>
 </main>
@@ -774,9 +830,9 @@
       <div class="rule"></div>
       <div class="legal">
         <span class="cta">©2026 Blue-Sun</span><span class="sep">//</span>
-        <a class="cta" href="#">Shipping &amp; returns</a><span class="sep">//</span>
-        <a class="cta" href="#">Privacy</a><span class="sep">//</span>
-        <a class="cta" href="#">Terms of use</a><span class="sep">//</span>
+        <a class="cta" href="#shipping">Shipping &amp; returns</a><span class="sep">//</span>
+        <a class="cta" href="#privacy">Privacy</a><span class="sep">//</span>
+        <a class="cta" href="#privacy">Terms of use</a><span class="sep">//</span>
         <a class="cta human" href="#">site by human</a>
       </div>
     </div>
@@ -1306,13 +1362,16 @@ function route() {
   const sell = location.hash === '#sell';
   const info = location.hash === '#info';
   const radio = location.hash === '#radio';
-  const sub = !!(p || sell || info || radio);
+  const doc = { '#shipping': 'Shipping & Returns', '#privacy': 'Privacy & Legal' }[location.hash];
+  const sub = !!(p || sell || info || radio || doc);
   if (sub && !wasPdp) homeY = window.scrollY;
   document.body.classList.toggle('is-sub', sub);
   document.body.classList.toggle('is-pdp', !!p);
   document.body.classList.toggle('is-sell', sell);
   document.body.classList.toggle('is-info', info);
   document.body.classList.toggle('is-radio', radio);
+  document.body.classList.toggle('is-shipping', location.hash === '#shipping');
+  document.body.classList.toggle('is-privacy', location.hash === '#privacy');
   if (p) {
     renderPdp(p);
     document.title = `${p.name} — Blue-Sun`;
@@ -1322,6 +1381,9 @@ function route() {
     window.scrollTo(0, 0);
   } else if (info) {
     document.title = 'Info — Blue-Sun';
+    window.scrollTo(0, 0);
+  } else if (doc) {
+    document.title = doc + ' — Blue-Sun';
     window.scrollTo(0, 0);
   } else if (radio) {
     document.title = 'Radio — Blue-Sun';
