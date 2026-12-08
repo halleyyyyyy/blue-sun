@@ -305,8 +305,14 @@
   .dd-btn:hover, .dd-btn:focus-visible { border-color: var(--label-blue); color: var(--label-blue); outline: none; }
   .dd.open .dd-btn { border-color: var(--black); color: var(--black); }
   .dd-btn .sold, .dd-opt .sold { color: var(--grey); }
-  .dd-list { display: none; position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin-top: -1px; max-height: 288px; overflow-y: auto; overscroll-behavior: contain; background: var(--white); border: 1px solid var(--black); outline: none; }
+  .dd-list { display: none; position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin-top: -1px; max-height: calc(36px * 7.5 + 1px); /* 7½ rows: the half-cut last row says "scroll for more" */ overflow-y: auto; overscroll-behavior: contain; background: var(--white); border: 1px solid var(--black); outline: none; }
   .dd.open .dd-list { display: block; }
+  /* +/- drawn as two 1px bars so it sits exactly on the box's centre line */
+  .dd-btn .pm { position: relative; width: 11px; height: 11px; flex: none; }
+  .dd-btn .pm::before, .dd-btn .pm::after { content: ""; position: absolute; background: currentColor; }
+  .dd-btn .pm::before { left: 0; right: 0; top: 5px; height: 1px; }
+  .dd-btn .pm::after { top: 0; bottom: 0; left: 5px; width: 1px; transition: transform .2s var(--ease); }
+  .dd.open .dd-btn .pm::after { transform: scaleY(0); }
   .dd-opt { height: 36px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
   .dd-opt img { width: 24px; height: 24px; object-fit: cover; flex: none; background: #eee; }
   .dd-opt .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1059,7 +1065,7 @@ function renderPdp(p) {
           ${p.variants && dd ? `<div class="opt-group">
             <div class="opt-head"><span class="lbl" id="ddLbl">${optName}:</span><span class="val">${p.variants.length} ${optName}s</span></div>
             <div class="dd" id="dd">
-              <button class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ddLbl ddBtn"><span class="t" id="ddVal"></span><span class="sign">+</span></button>
+              <button class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ddLbl ddBtn"><span class="t" id="ddVal"></span><span class="pm" aria-hidden="true"></span></button>
               <ul class="dd-list" id="ddList" role="listbox" tabindex="-1" aria-labelledby="ddLbl">${p.variants.map((v, n) => `
                 <li class="dd-opt${v.qty ? '' : ' out'}" role="option" id="dd-${n}" data-n="${n}" aria-selected="${v === sel}">${vImg ? `<img src="${src(vImg(v))}" alt="" loading="lazy">` : ''}<span class="nm t">${v.label}</span>${v.qty ? '' : '<span class="sold t">sold out</span>'}</li>`).join('')}
               </ul>
@@ -1123,7 +1129,6 @@ function renderPdp(p) {
     const open = on => {
       ddEl.classList.toggle('open', on);
       btn.setAttribute('aria-expanded', String(on));
-      btn.querySelector('.sign').textContent = on ? '-' : '+';
       if (on) { hi(p.variants.indexOf(sel)); rows[act].scrollIntoView({ block: 'center' }); lb.focus({ preventScroll: true }); }
     };
     const pick = n => {
