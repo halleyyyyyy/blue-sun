@@ -299,6 +299,22 @@
   .sw.color { background-color: var(--sw); }
 
 
+  /* long option lists (46 incense scents) collapse into a dropdown; the open list floats over what's below */
+  .dd { position: relative; }
+  .dd-btn { width: 100%; height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid var(--black); text-align: left; transition: color .15s, border-color .15s; }
+  .dd-btn:hover, .dd-btn:focus-visible { border-color: var(--label-blue); color: var(--label-blue); outline: none; }
+  .dd.open .dd-btn { border-color: var(--black); color: var(--black); }
+  .dd-btn .sold, .dd-opt .sold { color: var(--grey); }
+  .dd-list { display: none; position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin-top: -1px; max-height: 288px; overflow-y: auto; overscroll-behavior: contain; background: var(--white); border: 1px solid var(--black); outline: none; }
+  .dd.open .dd-list { display: block; }
+  .dd-opt { height: 36px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .dd-opt img { width: 24px; height: 24px; object-fit: cover; flex: none; background: #eee; }
+  .dd-opt .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dd-opt.active { color: var(--label-blue); }
+  .dd-opt[aria-selected="true"] { background: var(--black); color: var(--white); }
+  .dd-opt.out .nm { color: var(--grey); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .dd-opt.out[aria-selected="true"] .nm { color: var(--white); }
+
   .atc { height: 40px; display: flex; align-items: center; justify-content: center; background: var(--label-blue); color: var(--white); transition: background-color .15s; }
   .atc:hover, .atc:focus-visible { background: var(--black); }
   .atc:disabled { background: var(--grey); cursor: default; }
@@ -880,6 +896,9 @@ const products = [
   { slug: 'kuumba-international-blue-sun-tote-natural', img: 'p26', alt: 'p26-hover.jpg', color: 'Natural', price: 30 },
   { slug: 'larry-heard-on-my-way-book', img: 'p27', alt: 'p27-hover.jpg', color: 'Book', price: 32 },
 ];
+// products whose option values each have their own photo: assets/<dir><slug of the value>.jpg
+const VARIANT_IMG = { 'kuumba-international-incense-pack-mini': 'scent/' };
+const slugOf = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const src = f => `assets/${f.includes('.') ? f : f + '.png'}`;
 products.forEach((p, i) => {
   const d = SHOP[p.slug] || {};
@@ -1015,6 +1034,10 @@ function renderPdp(p) {
   const optAbbr = v => p.opt === 'Size' ? SIZE_ABBR[v.label] || v.label : v.label;
   const priceHTML = p.was ? `<span class="was">$${p.was}</span><span class="now">$${p.price}</span>` : `$${p.price}`;
   const list = items => `<ul>${items.map(b => `<li>- ${b}</li>`).join('')}</ul>`;
+  const dd = p.variants && p.variants.length > 12;
+  const vImg = VARIANT_IMG[p.slug] && (v => VARIANT_IMG[p.slug] + slugOf(v.label) + '.jpg');
+  // the 2nd image is the selected option's own photo
+  if (vImg && sel) p.gallery = [p.img, vImg(sel)];
   const multi = p.gallery.length > 1;
 
   document.getElementById('pdp').innerHTML = `
@@ -1033,7 +1056,15 @@ function renderPdp(p) {
               <button class="sw color${q.out ? ' out' : ''}${isLight(SWATCH[q.color.toLowerCase()]) ? ' light' : ''}" style="--sw:${SWATCH[q.color.toLowerCase()]}" data-goto="${q.i}"
                 aria-pressed="${q === p}" aria-label="${q.color}${q.out ? ' (sold out)' : ''}"></button>`).join('')}
             </div></div>` : ''}
-          ${p.variants ? `<div class="opt-group">
+          ${p.variants && dd ? `<div class="opt-group">
+            <div class="opt-head"><span class="lbl" id="ddLbl">${optName}:</span><span class="val">${p.variants.length} ${optName}s</span></div>
+            <div class="dd" id="dd">
+              <button class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ddLbl ddBtn"><span class="t" id="ddVal"></span><span class="sign">+</span></button>
+              <ul class="dd-list" id="ddList" role="listbox" tabindex="-1" aria-labelledby="ddLbl">${p.variants.map((v, n) => `
+                <li class="dd-opt${v.qty ? '' : ' out'}" role="option" id="dd-${n}" data-n="${n}" aria-selected="${v === sel}">${vImg ? `<img src="${src(vImg(v))}" alt="" loading="lazy">` : ''}<span class="nm t">${v.label}</span>${v.qty ? '' : '<span class="sold t">sold out</span>'}</li>`).join('')}
+              </ul>
+            </div></div>` : ''}
+          ${p.variants && !dd ? `<div class="opt-group">
             <div class="opt-head"><span class="lbl">${optName}:</span><span class="val" id="optVal">${optVal(sel)}</span></div>
             <div class="opts${p.opt === 'Size' ? '' : ' free'}" id="opts">${p.variants.map(v => `
               <button class="sw${v.qty ? '' : ' out'}" data-label="${v.label}" aria-pressed="${v === sel}"
@@ -1077,6 +1108,65 @@ function renderPdp(p) {
     root.querySelector('#optVal').textContent = optVal(sel);
     syncAtc();
   }));
+  // dropdown (listbox pattern: focus stays on the list, aria-activedescendant marks the highlighted row)
+  const ddEl = root.querySelector('#dd');
+  if (ddEl) {
+    const btn = ddEl.querySelector('#ddBtn'), lb = ddEl.querySelector('#ddList'), rows = [...lb.children];
+    let act = p.variants.indexOf(sel);
+    const label = () => { ddEl.querySelector('#ddVal').innerHTML = sel.label + (sel.qty ? '' : ' <span class="sold">(sold out)</span>'); };
+    const hi = (n, scroll) => {
+      act = Math.max(0, Math.min(rows.length - 1, n));
+      rows.forEach((r, i) => r.classList.toggle('active', i === act));
+      lb.setAttribute('aria-activedescendant', rows[act].id);
+      if (scroll) rows[act].scrollIntoView({ block: 'nearest' });
+    };
+    const open = on => {
+      ddEl.classList.toggle('open', on);
+      btn.setAttribute('aria-expanded', String(on));
+      btn.querySelector('.sign').textContent = on ? '-' : '+';
+      if (on) { hi(p.variants.indexOf(sel)); rows[act].scrollIntoView({ block: 'center' }); lb.focus({ preventScroll: true }); }
+    };
+    const pick = n => {
+      sel = p.variants[n];
+      rows.forEach((r, i) => r.setAttribute('aria-selected', String(i === n)));
+      label(); syncAtc();
+      if (vImg) {
+        p.gallery[1] = vImg(sel);
+        const t = root.querySelector('.thumb[data-k="1"] img'); if (t) t.src = src(p.gallery[1]);
+        show(1);
+      }
+      open(false); btn.focus({ preventScroll: true });
+    };
+    label();
+    btn.addEventListener('click', () => open(!ddEl.classList.contains('open')));
+    btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(true); } });
+    rows.forEach((r, i) => {
+      r.addEventListener('click', () => pick(i));
+      r.addEventListener('mousemove', () => { if (act !== i) hi(i); });
+    });
+    let typed = '', typedT;
+    lb.addEventListener('keydown', e => {
+      const k = e.key;
+      if (k === 'ArrowDown') hi(act + 1, true);
+      else if (k === 'ArrowUp') hi(act - 1, true);
+      else if (k === 'Home') hi(0, true);
+      else if (k === 'End') hi(rows.length - 1, true);
+      else if (k === 'PageDown') hi(act + 7, true);
+      else if (k === 'PageUp') hi(act - 7, true);
+      else if (k === 'Enter' || k === ' ') pick(act);
+      else if (k === 'Escape') { open(false); btn.focus({ preventScroll: true }); }
+      else if (k === 'Tab') { open(false); return; }
+      else if (k.length === 1 && /\S/.test(k)) {
+        // type-ahead: jump to the first scent starting with what was typed
+        typed += k.toLowerCase(); clearTimeout(typedT); typedT = setTimeout(() => typed = '', 600);
+        const n = p.variants.findIndex(v => v.label.toLowerCase().startsWith(typed));
+        if (n >= 0) hi(n, true);
+      } else return;
+      e.preventDefault();
+    });
+    lb.addEventListener('blur', e => { if (!ddEl.contains(e.relatedTarget)) open(false); });
+    document.addEventListener('pointerdown', e => { if (!ddEl.contains(e.target)) open(false); });
+  }
   root.querySelectorAll('.sw.color').forEach(b => b.addEventListener('click', () => {
     if (+b.dataset.goto === p.i) return;
     keepScroll = true; carry = sel && sel.label;
