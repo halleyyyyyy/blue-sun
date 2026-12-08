@@ -247,9 +247,16 @@
   .pdp { gap: 32px; padding: 16px var(--pad) 0; align-items: stretch; }
   .pdp-media { flex: 1 1 0; min-width: 0; }
   .pdp-main { position: relative; aspect-ratio: 1; overflow: hidden; touch-action: pan-y; }
-  .pdp-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s; }
+  .pdp-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s, transform .3s var(--ease); }
+  /* hover zoom (mouse only): 2x, following the cursor */
+  @media (hover: hover) and (pointer: fine) {
+    .pdp-main { cursor: zoom-in; }
+    .pdp-main.zoom img { transform: scale(2); transition: opacity .25s, transform .3s var(--ease); }
+  }
   .pdp-main img.leaving { opacity: 0; }
-  .pdp-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  /* desktop: the buy box is centred in the viewport (never under the nav) and stays there while the image scrolls by; see layoutBuy() */
+  .pdp-side { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-start; justify-content: center; }
+  .pdp-side .buy { position: sticky; transition: top .35s var(--ease), margin-top .35s var(--ease); }
   /* thumbnails are pinned to the top edge of the details box */
   .buy { display: flex; align-items: flex-start; gap: 10px; }
   .thumbs { display: flex; flex-direction: column; gap: 8px; flex: none; }
@@ -277,7 +284,9 @@
   .sw .t { position: relative; z-index: 1; }
   .sw:hover, .sw:focus-visible { border-color: var(--label-blue); color: var(--label-blue); outline: none; }
   .sw[aria-pressed="true"] { background: var(--black); color: var(--white); border-color: var(--black); box-shadow: inset 0 0 0 1px var(--white); }
-  .sw.color { background: var(--sw); border-color: transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); color: var(--black); }
+  .sw.color { background: var(--sw); border-color: transparent; color: var(--black); }
+  /* white-ish colors get a 20% hairline so they don't vanish into the page */
+  .sw.color.light { border-color: rgba(0,0,0,.2); }
   .sw.color:hover, .sw.color:focus-visible { border-color: rgba(0,0,0,.4); }
   .sw.color[aria-pressed="true"] { background: var(--sw); border-color: var(--black); box-shadow: inset 0 0 0 1px var(--white); }
   /* sold out: a hairline from corner to corner */
@@ -288,6 +297,9 @@
             mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27 preserveAspectRatio=%27none%27%3E%3Cline x1=%270%27 y1=%270%27 x2=%27100%27 y2=%27100%27 stroke=%27black%27 stroke-width=%271%27 vector-effect=%27non-scaling-stroke%27/%3E%3C/svg%3E") 0 0 / 100% 100%;
   }
   .sw.color.out::after { color: var(--black); }
+  /* selected + sold out: white slash, or black on a white product */
+  .sw.color.out[aria-pressed="true"]::after { color: var(--white); }
+  .sw.color.light.out[aria-pressed="true"]::after { color: var(--black); }
 
   .atc { height: 40px; display: flex; align-items: center; justify-content: center; background: var(--label-blue); color: var(--white); transition: background-color .15s; }
   .atc:hover, .atc:focus-visible { background: var(--black); }
@@ -321,6 +333,7 @@
   @media (max-width: 1100px) {
     .pdp { flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
     .pdp-side { display: block; }
+    .pdp-side .buy { position: static; margin-top: 0 !important; }
     .buy { flex-direction: column; gap: 16px; }
     .thumbs { flex-direction: row; }
     .thumb { width: 40px; height: 40px; }
@@ -560,6 +573,7 @@ const SWATCH = {
   'dark green': '#323d33', 'ash grey': '#e3e3e3', 'navy': '#314565', 'white': '#ffffff', 'black': '#141414',
   'green': '#1d4d33', 'dusty rose': '#ebcfc6', 'brown': '#5b4434', 'heather grey': '#b9b9b9', 'natural': '#eee6d3', 'clear': '#eef3f6',
 };
+const isLight = hex => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255 > 0.93; };
 const SIZE_NAME = { 'Small': 'small', 'Medium': 'medium', 'Large': 'large', 'X-Large': 'xl', '2X-Large': '2xl' };
 const SIZE_ABBR = { 'Small': 's', 'Medium': 'M', 'Large': 'L', 'X-Large': 'xL', '2X-Large': '2XL' };
 const SHIPPING = [
@@ -601,7 +615,7 @@ function renderPdp(p) {
           ${showColors ? `<div class="opt-group">
             <div class="opt-head"><span class="lbl">color:</span><span class="val">${p.color}</span></div>
             <div class="opts">${siblings.map(q => `
-              <button class="sw color${q.out ? ' out' : ''}" style="--sw:${SWATCH[q.color.toLowerCase()]}" data-goto="${q.i}"
+              <button class="sw color${q.out ? ' out' : ''}${isLight(SWATCH[q.color.toLowerCase()]) ? ' light' : ''}" style="--sw:${SWATCH[q.color.toLowerCase()]}" data-goto="${q.i}"
                 aria-pressed="${q === p}" aria-label="${q.color}${q.out ? ' (sold out)' : ''}"></button>`).join('')}
             </div></div>` : ''}
           ${p.variants ? `<div class="opt-group">
@@ -667,10 +681,22 @@ function renderPdp(p) {
       acc.classList.toggle('open', open);
       head.setAttribute('aria-expanded', String(open));
       head.querySelector('.sign').textContent = open ? '-' : '+';
+      layoutBuy(); setTimeout(layoutBuy, 400);
     });
   });
 
+  // hover zoom: scale from the point under the cursor
+  const box = root.querySelector('#pdpMain');
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const aim = e => { const b = box.getBoundingClientRect(); main.style.transformOrigin = `${(e.clientX - b.left) / b.width * 100}% ${(e.clientY - b.top) / b.height * 100}%`; };
+    box.addEventListener('mouseenter', e => { aim(e); box.classList.add('zoom'); });
+    box.addEventListener('mousemove', aim);
+    box.addEventListener('mouseleave', () => box.classList.remove('zoom'));
+  }
+
+  new ResizeObserver(layoutBuy).observe(root.querySelector('.details'));
   renderRecirc(p);
+  layoutBuy();
 }
 
 /* "Other": three neighbours on desktop; on mobile an endless one-up carousel of everything else */
@@ -754,6 +780,20 @@ function route() {
   keepScroll = false;
   wasPdp = !!p;
 }
+/* Desktop: put the buy box in the middle of the viewport, but never higher than just under the full nav
+   (so the white nav can never cover it when it slides back in), and keep it there while the image scrolls by. */
+function layoutBuy() {
+  const buy = document.querySelector('.pdp .buy'), side = document.querySelector('.pdp-side');
+  if (!buy || !document.body.classList.contains('is-pdp')) return;
+  if (!matchMedia('(min-width: 1101px)').matches) { buy.style.top = buy.style.marginTop = ''; return; }
+  const h = buy.offsetHeight;
+  const top = Math.max(173 + 16, (innerHeight - h) / 2);
+  const colTop = side.getBoundingClientRect().top + scrollY;
+  const room = document.querySelector('.pdp-media').offsetHeight - h;
+  buy.style.top = top + 'px';
+  buy.style.marginTop = Math.max(0, Math.min(top - colTop, room)) + 'px';
+}
+window.addEventListener('resize', layoutBuy);
 window.addEventListener('hashchange', route);
 route();
 
