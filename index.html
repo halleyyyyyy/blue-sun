@@ -1124,12 +1124,17 @@ function renderPdp(p) {
       act = Math.max(0, Math.min(rows.length - 1, n));
       rows.forEach((r, i) => r.classList.toggle('active', i === act));
       lb.setAttribute('aria-activedescendant', rows[act].id);
-      if (scroll) rows[act].scrollIntoView({ block: 'nearest' });
+      if (scroll) {
+        // scroll the list only; scrollIntoView would also scroll the page (and collapse the nav)
+        const r = rows[act], top = r.offsetTop, bot = top + r.offsetHeight;
+        if (top < lb.scrollTop) lb.scrollTop = top;
+        else if (bot > lb.scrollTop + lb.clientHeight) lb.scrollTop = bot - lb.clientHeight;
+      }
     };
     const open = on => {
       ddEl.classList.toggle('open', on);
       btn.setAttribute('aria-expanded', String(on));
-      if (on) { hi(p.variants.indexOf(sel)); rows[act].scrollIntoView({ block: 'center' }); lb.focus({ preventScroll: true }); }
+      if (on) { hi(p.variants.indexOf(sel)); lb.scrollTop = rows[act].offsetTop - (lb.clientHeight - rows[act].offsetHeight) / 2; lb.focus({ preventScroll: true }); }
     };
     const pick = n => {
       sel = p.variants[n];
