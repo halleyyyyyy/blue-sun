@@ -442,8 +442,8 @@
   }
 
   /* ================= Info ================= */
-  .info { display: none; gap: 32px; align-items: flex-start; padding: 16px var(--pad) 0; }
-  body.is-info .info { display: flex; }
+  .info-page { display: none; gap: 32px; align-items: flex-start; padding: 16px var(--pad) 0; }
+  body.is-info .info-page { display: flex; }
   .info-copy { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 32px; text-wrap: pretty; }
   .info-block { display: flex; flex-direction: column; gap: 16px; }
   .info-block p + p { margin-top: 1.2em; }
@@ -460,7 +460,7 @@
   .carousel .arrows img { width: 24px; height: 24px; display: block; }
 
   @media (max-width: 720px) {
-    .info { flex-direction: column; gap: 64px; }
+    .info-page { flex-direction: column; gap: 64px; }
     .info-copy { flex: none; width: 100%; }
     /* mobile: image 361x241, arrows sit under it */
     .carousel { flex: none; width: 100%; aspect-ratio: auto; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
@@ -581,7 +581,7 @@
   </section>
 </main>
 
-<main class="info" id="infoPage">
+<main class="info-page" id="infoPage">
   <div class="info-copy">
     <section class="info-block">
       <h1 class="label-box">info</h1>
