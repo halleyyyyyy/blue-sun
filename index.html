@@ -156,7 +156,7 @@
   .newsletter { display: flex; flex-direction: column; gap: 8px; }
   .newsletter form { display: flex; gap: 8px; }
   .newsletter input {
-    flex: 1; min-width: 0; height: 40px; padding: 8px 12px; border: 1px solid var(--black); border-radius: 0;
+    flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--black); border-radius: 0;
     font: 14px/1 var(--ocr); text-transform: uppercase; color: var(--black); background: var(--white); outline: none;
   }
   .newsletter input::placeholder { color: var(--grey); }
@@ -450,8 +450,9 @@
   .label-box { font: inherit; height: 24px; padding-top: 2px; border: 1px solid var(--black); display: flex; align-items: center; justify-content: center; text-align: center; }
   .info-copy a { text-decoration: none; white-space: nowrap; }
   /* footer arrow, turned 45deg to point up-right; drawn as a mask so it takes the link colour */
-  .info-copy a .ne { display: inline-block; width: 8px; height: 17px; margin-left: 4px; vertical-align: -4px; background: currentColor;
+  .ne { display: inline-block; flex: none; width: 8px; height: 17px; background: currentColor;
     -webkit-mask: url(assets/arrow.svg) center / 8px 17px no-repeat; mask: url(assets/arrow.svg) center / 8px 17px no-repeat; transform: rotate(-45deg); }
+  .info-copy a .ne { margin-left: 4px; vertical-align: -4px; }
   .info-copy a:hover { color: var(--label-blue); }
   /* carousel: 964 of 1376 wide at 1440, 4:3 */
   .carousel { position: relative; flex: 0 0 70.06%; aspect-ratio: 964 / 723; overflow: hidden; background: var(--white); }
@@ -472,6 +473,45 @@
   }
   .carousel .frame { position: absolute; inset: 0; }
   @media (max-width: 720px) { .carousel .frame { position: relative; inset: auto; } }
+
+  /* ================= Radio (SoundCloud) ================= */
+  .radio { display: none; flex-direction: column; gap: 32px; padding: 16px var(--pad) 0; }
+  body.is-radio .radio { display: flex; }
+  .player { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "bar bar" "pp visit"; gap: 16px; align-items: center; }
+  .scrub { grid-area: bar; position: relative; height: 24px; border: 1px solid var(--black); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .scrub.on { cursor: pointer; }
+  .scrub .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--brand-blue); }
+  .scrub .label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 2px; white-space: nowrap; pointer-events: none; }
+  .scrub:focus-visible { outline: 1px solid var(--label-blue); outline-offset: 2px; }
+  /* title too long for the bar: scroll it (two copies, so the loop is seamless) */
+  .scrub .label.marquee { justify-content: flex-start; }
+  .scrub .label.marquee .run { display: flex; gap: 48px; padding-left: 8px; animation: marquee var(--marquee-t, 12s) linear infinite; }
+  @keyframes marquee { to { transform: translateX(calc(-50% - 24px)); } }
+  .pp { grid-area: pp; display: flex; gap: 16px; }
+  .pp button { color: var(--grey); line-height: 1; transition: color .15s; }
+  .pp button[aria-pressed="true"] { color: var(--black); }
+  .pp button:hover, .pp button:focus-visible { color: var(--label-blue); }
+  .player .visit { grid-area: visit; justify-self: end; }
+
+  .radio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; row-gap: 32px; }
+  .mix { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .mix .media { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+  .mix .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .2s; }
+  /* hover: like a sold-out product, the art goes 50% and a tag pops up */
+  .mix .media:hover img, .mix .media:focus-visible img, .mix.current img { opacity: .5; }
+  .mix .media:hover .tag, .mix .media:focus-visible .tag, .mix.current .tag { opacity: 1; }
+  .mix .name { cursor: pointer; }
+  .mix .listen { display: flex; align-items: center; gap: 8px; width: fit-content; transition: color .15s; }
+  .mix .listen:hover, .mix .listen:focus-visible { color: var(--label-blue); }
+  .sc-frame { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; }
+
+  @media (max-width: 720px) {
+    .player { grid-template-columns: 1fr; grid-template-areas: "pp" "bar" "visit"; justify-items: center; }
+    .scrub { width: 100%; }
+    .player .visit { justify-self: center; }
+    .radio-grid { grid-template-columns: 1fr; row-gap: 48px; }
+    .mix .listen { width: 100%; justify-content: space-between; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .cart-drawer, .cart-scrim { transition: none !important; }
@@ -499,7 +539,7 @@
     <div class="socials">
       <a class="cta muted" href="#">discogs</a><span class="sep">//</span>
       <a class="cta muted" href="#">instagram</a><span class="sep">//</span>
-      <a class="cta muted" href="#">soundcloud</a>
+      <a class="cta muted" href="#radio">soundcloud</a>
     </div>
   </div></div>
   <div class="nav-top">
@@ -529,7 +569,7 @@
   <div class="socials">
     <a class="cta muted" href="#">discogs</a>
     <a class="cta muted" href="#">instagram</a>
-    <a class="cta muted" href="#">soundcloud</a>
+    <a class="cta muted" href="#radio">soundcloud</a>
   </div>
 </div>
 
@@ -619,6 +659,21 @@
   </div>
 </main>
 
+<main class="radio" id="radioPage">
+  <div class="player">
+    <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Nothing playing">
+      <div class="fill" id="scrubFill"></div>
+      <div class="label" id="scrubLabel"></div>
+    </div>
+    <div class="pp">
+      <button id="ppPlay" aria-pressed="false">[ play ]</button>
+      <button id="ppPause" aria-pressed="false">[ pause ]</button>
+    </div>
+    <a class="cta visit" href="https://soundcloud.com/bluesunradio" target="_blank" rel="noopener">visit our soundcloud page</a>
+  </div>
+  <div class="radio-grid" id="radioGrid"></div>
+</main>
+
 <footer class="footer">
   <div class="deck">
     <div class="platter">
@@ -682,7 +737,7 @@
           </div>
           <div class="item">
             <div class="item-head"><img src="assets/arrow.svg" alt=""><span>soundcloud</span></div>
-            <a class="item-val" href="#">Blue-Sun radio</a>
+            <a class="item-val" href="#radio">Blue-Sun radio</a>
           </div>
         </div>
       </div>
@@ -1066,18 +1121,158 @@ function swipe(el, onStep, onDrag, onCancel) {
   });
 })();
 
+// ---- radio: Blue-Sun Radio mixes, played through SoundCloud's embed player (Widget API) ----
+// Snapshot of soundcloud.com/bluesunradio; on load the list is refreshed from the widget so new uploads show up.
+const MIXES = [
+  { id: 2308692977, title: 'Live At Blue-Sun : Arsene Record Release (03.20.26)', created: '2026-04-24', url: 'https://soundcloud.com/bluesunradio/live-at-blue-sun-arsene-record-release', dur: 15430080 },
+  { id: 2005226343, title: 'Blue-Sun Radio : Money Disc Plays Rare Reggae Blanks', created: '2025-01-09', url: 'https://soundcloud.com/bluesunradio/money-disc-plays-rare-reggae-blanks', dur: 3105884 },
+  { id: 1645526169, title: 'Live At Blue-Sun : Aaron Nevezie (8.18.23)', created: '2023-10-20', url: 'https://soundcloud.com/bluesunradio/blue-sun-radio-aaron-nevezie-live-blue-sun-81823', dur: 2145835 },
+  { id: 1645510551, title: 'Live At Blue-Sun : Listening Center (8.18.23)', created: '2023-10-20', url: 'https://soundcloud.com/bluesunradio/synth-night-pt1', dur: 2507056 },
+  { id: 2006380199, title: '[01] Vinyl Session At Blue-Sun : Dondy (6.9.23)', created: '2025-01-11', url: 'https://soundcloud.com/bluesunradio/01-vinyl-session-at-blue-sun-dondy-6923', dur: 3995173 },
+  { id: 1529398510, title: 'Blue-Sun Radio : Mister Cam-Run - RSD 2023 (4.22.23)', created: '2023-06-03', url: 'https://soundcloud.com/bluesunradio/blue-sun-radio-mister-cam-run-rsd-2023-42223', dur: 6232138 },
+  { id: 1529297269, title: 'Blue-Sun Radio : Knomad Sounds - RSD 2023 (4.22.23)', created: '2023-06-03', url: 'https://soundcloud.com/bluesunradio/blue-sun-radio-knomad-sounds-rsd-2023-42223', dur: 7290587 },
+];
+const Radio = (() => {
+  const grid = document.getElementById('radioGrid');
+  const scrub = document.getElementById('scrub'), fill = document.getElementById('scrubFill'), label = document.getElementById('scrubLabel');
+  const bPlay = document.getElementById('ppPlay'), bPause = document.getElementById('ppPause');
+  const pad = s => s.split('.').map(n => n.padStart(2, '0')).join('.');
+  const meta = m => {
+    const d = m.title.match(/\(([\d.]+)\)\s*$/);
+    const [y, mo, da] = m.created.split('-');
+    return {
+      name: m.title.replace(/\s*\([\d.]+\)\s*$/, '').replace(/\s+:\s+/g, ': '),
+      date: d ? pad(d[1]) : `${mo}.${da}.${y.slice(2)}`,
+    };
+  };
+  let i = -1, playing = false, rel = 0, dragging = false, widget = null, ready = null;
+
+  function render() {
+    grid.innerHTML = MIXES.map((m, k) => { const { name, date } = meta(m); return `
+      <article class="mix" data-k="${k}">
+        <button class="media" data-play="${k}" aria-label="Play ${name}">
+          <img src="${m.art || `assets/mix-${m.id}.jpg`}" alt="" loading="lazy">
+          <div class="tag"><span class="t">play</span></div>
+        </button>
+        <div><p class="name" data-play="${k}">${name}</p><p>${date}</p></div>
+        <a class="listen" href="${m.url}" target="_blank" rel="noopener">listen on sound cloud<span class="ne" aria-hidden="true"></span></a>
+      </article>`; }).join('');
+    paint();
+  }
+
+  // the SoundCloud player lives in a hidden iframe; created the first time the page is opened
+  function warm() {
+    if (ready) return ready;
+    ready = new Promise(res => {
+      const go = () => {
+        const fr = document.createElement('iframe');
+        fr.className = 'sc-frame'; fr.allow = 'autoplay'; fr.title = 'SoundCloud player'; fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true');
+        fr.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/bluesunradio') + '&auto_play=false&show_artwork=false&visual=false';
+        document.body.appendChild(fr);
+        widget = SC.Widget(fr);
+        const E = SC.Widget.Events;
+        widget.bind(E.READY, () => {
+          // pick up any new uploads
+          widget.getSounds(list => {
+            const fresh = (list || []).filter(s => s && s.title && s.permalink_url);
+            if (fresh.length && i < 0) {
+              const known = new Map(MIXES.map(m => [m.id, m]));
+              const next = fresh.map(s => known.get(s.id) || { id: s.id, title: s.title, created: (s.created_at || '').slice(0, 10), url: s.permalink_url, dur: s.duration,
+                art: (s.artwork_url || '').replace('-large.', '-t500x500.') });
+              if (next.map(m => m.id).join() !== MIXES.map(m => m.id).join()) { MIXES.splice(0, MIXES.length, ...next); render(); }
+            }
+          });
+          res(widget);
+        });
+        widget.bind(E.PLAY, () => { playing = true; paint(); });
+        widget.bind(E.PAUSE, () => { playing = false; paint(); });
+        widget.bind(E.FINISH, () => { playing = false; if (i + 1 < MIXES.length) play(i + 1); else paint(); });
+        widget.bind(E.PLAY_PROGRESS, e => { if (!dragging && i >= 0) { rel = e.relativePosition || 0; paintFill(); } });
+      };
+      if (window.SC && SC.Widget) go();
+      else { const s = document.createElement('script'); s.src = 'https://w.soundcloud.com/player/api.js'; s.onload = go; document.head.appendChild(s); }
+    });
+    return ready;
+  }
+
+  async function play(k) {
+    const w = await warm();
+    if (k === i) { playing ? w.pause() : w.play(); return; }
+    i = k; rel = 0; playing = true; paint();
+    w.load(MIXES[k].url, { auto_play: true, show_artwork: false, visual: false });
+  }
+
+  const fmt = ms => { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h ? h + ':' : ''}${h ? String(m).padStart(2, '0') : m}:${String(s % 60).padStart(2, '0')}`; };
+  function paintFill() {
+    fill.style.width = (rel * 100) + '%';
+    scrub.setAttribute('aria-valuenow', Math.round(rel * 100));
+    if (i >= 0) scrub.setAttribute('aria-valuetext', `${fmt(rel * MIXES[i].dur)} of ${fmt(MIXES[i].dur)}`);
+  }
+  function paint() {
+    scrub.classList.toggle('on', i >= 0);
+    bPlay.setAttribute('aria-pressed', String(i >= 0 && playing));
+    bPause.setAttribute('aria-pressed', String(i >= 0 && !playing));
+    const text = i < 0 ? '' : (({ name, date }) => `now playing: ${name} ${date}`)(meta(MIXES[i]));
+    if (label.dataset.text !== text) { label.dataset.text = text; label.innerHTML = `<span class="run"><span>${text}</span></span>`; fit(); }
+    grid.querySelectorAll('.mix').forEach(el => {
+      const on = +el.dataset.k === i, t = el.querySelector('.tag .t');
+      el.classList.toggle('current', on && playing);
+      t.textContent = on && playing ? 'pause' : 'play';
+      el.querySelector('.media').setAttribute('aria-label', `${on && playing ? 'Pause' : 'Play'} ${meta(MIXES[+el.dataset.k]).name}`);
+    });
+    paintFill();
+  }
+  // marquee only when the title doesn't fit in the bar
+  function fit() {
+    const run = label.querySelector('.run'); if (!run) return;
+    label.classList.remove('marquee'); if (run.children.length > 1) run.lastChild.remove();
+    if (run.scrollWidth > scrub.clientWidth - 16) {
+      run.appendChild(run.firstChild.cloneNode(true));
+      label.style.setProperty('--marquee-t', Math.max(8, run.firstChild.offsetWidth / 40) + 's');
+      label.classList.add('marquee');
+    }
+  }
+  addEventListener('resize', fit);
+
+  grid.addEventListener('click', e => { const t = e.target.closest('[data-play]'); if (t) play(+t.dataset.play); });
+  bPlay.addEventListener('click', async () => { if (i < 0) return play(0); const w = await warm(); w.play(); });
+  bPause.addEventListener('click', async () => { if (i < 0) return; const w = await warm(); w.pause(); });
+
+  // click or drag the bar to scrub
+  const relAt = x => { const r = scrub.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
+  scrub.addEventListener('pointerdown', e => {
+    if (i < 0) return;
+    dragging = true; scrub.setPointerCapture(e.pointerId); rel = relAt(e.clientX); paintFill();
+  });
+  scrub.addEventListener('pointermove', e => { if (dragging) { rel = relAt(e.clientX); paintFill(); } });
+  const drop = () => { if (!dragging) return; dragging = false; widget && widget.seekTo(rel * MIXES[i].dur); };
+  scrub.addEventListener('pointerup', drop);
+  scrub.addEventListener('pointercancel', drop);
+  scrub.addEventListener('keydown', e => {
+    if (i < 0 || !widget) return;
+    const step = { ArrowRight: 30000, ArrowLeft: -30000 }[e.key]; if (!step) return;
+    e.preventDefault();
+    rel = Math.min(1, Math.max(0, rel + step / MIXES[i].dur)); paintFill(); widget.seekTo(rel * MIXES[i].dur);
+  });
+
+  render();
+  return { warm, fit };
+})();
+
 history.scrollRestoration = 'manual';
 function route() {
   const m = location.hash.match(/^#p\/(\d+)$/);
   const p = m && products[+m[1]];
   const sell = location.hash === '#sell';
   const info = location.hash === '#info';
-  const sub = !!(p || sell || info);
+  const radio = location.hash === '#radio';
+  const sub = !!(p || sell || info || radio);
   if (sub && !wasPdp) homeY = window.scrollY;
   document.body.classList.toggle('is-sub', sub);
   document.body.classList.toggle('is-pdp', !!p);
   document.body.classList.toggle('is-sell', sell);
   document.body.classList.toggle('is-info', info);
+  document.body.classList.toggle('is-radio', radio);
   if (p) {
     renderPdp(p);
     document.title = `${p.name} — Blue-Sun`;
@@ -1088,6 +1283,11 @@ function route() {
   } else if (info) {
     document.title = 'Info — Blue-Sun';
     window.scrollTo(0, 0);
+  } else if (radio) {
+    document.title = 'Radio — Blue-Sun';
+    window.scrollTo(0, 0);
+    Radio.warm();
+    Radio.fit();
   } else {
     document.title = 'Blue-Sun — Store';
     if (wasPdp) window.scrollTo(0, homeY);
