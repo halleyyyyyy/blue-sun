@@ -239,8 +239,8 @@
 
   /* ================= PDP ================= */
   .pdp, .recirc { display: none; }
-  body.is-pdp .hero, body.is-pdp .grid { display: none; }
-  body.is-pdp .page { margin-top: 0; }
+  body.is-sub .hero, body.is-sub .grid { display: none; }
+  body.is-sub .page { margin-top: 0; }
   body.is-pdp .pdp { display: flex; }
   body.is-pdp .recirc { display: block; }
 
@@ -344,7 +344,105 @@
     .recirc-mobile { display: block; }
   }
 
+  /* ================= Minicart ================= */
+  .cart-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.3); opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s; }
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 61; width: 459px; max-width: 100%;
+    display: flex; flex-direction: column; background: var(--white); border-left: 1px solid var(--black);
+    transform: translateX(100%); visibility: hidden; transition: transform .45s var(--ease), visibility .45s;
+  }
+  body.cart-open .cart-scrim { opacity: 1; visibility: visible; }
+  body.cart-open .cart-drawer { transform: none; visibility: visible; }
+  body.cart-open { overflow: hidden; }
+  .cart-head { display: flex; justify-content: space-between; gap: 10px; padding: 16px 16px; border-bottom: 1px solid var(--black); flex: none; }
+  .cart-head button { line-height: 1.2; }
+  .cart-head button:hover { color: var(--label-blue); }
+  .cart-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cart-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  /* soft shadow over the last visible item while there's more list below */
+  .cart-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.3)); opacity: 0; transition: opacity .2s; }
+  .cart-body.more .cart-fade { opacity: 1; }
+  .line-item { display: flex; gap: 10px; padding: 16px; }
+  .line-item + .line-item { border-top: 1px solid var(--black); }
+  .line-item > a { flex: none; width: 120px; height: 120px; }
+  .line-item img { width: 100%; height: 100%; object-fit: cover; }
+  .li-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .li-info .sub { color: var(--grey); }
+  .li-info a:hover { color: var(--label-blue); }
+  .li-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .qty { display: flex; align-items: center; gap: 16px; }
+  .qty button { line-height: 1.2; min-width: 11px; }
+  .qty button:hover { color: var(--label-blue); }
+  .li-price, .subtotal .amt { display: flex; gap: 8px; white-space: nowrap; }
+  .strike { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .blue { color: var(--brand-blue); }
+  .cart-foot { flex: none; border-top: 1px solid var(--black); padding: 32px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .cart-foot .note { color: var(--grey); }
+  .subtotal { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .checkout { height: 40px; display: flex; align-items: center; justify-content: center; background: var(--label-blue); color: var(--white); transition: background-color .15s; }
+  .checkout:hover, .checkout:focus-visible { background: var(--black); }
+  .cart-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; }
+  .cart-drawer:not(.has-items) .cart-body, .cart-drawer:not(.has-items) .cart-foot { display: none; }
+  .cart-drawer.has-items .cart-empty { display: none; }
+
+  /* ================= Sell your vinyl ================= */
+  .sell { display: none; flex-direction: column; gap: 64px; padding: 64px var(--pad) 0; }
+  body.is-sell .sell { display: flex; }
+  .h1 { font: 20px/1.1 var(--ocr); letter-spacing: -1px; text-transform: uppercase; }
+  .sell-hero { display: flex; gap: 64px; align-items: center; width: 100%; max-width: 936px; margin: 0 auto; }
+  .sell-copy { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 32px; text-align: center; text-wrap: pretty; }
+  .sell-copy .boxed { border: 1px solid var(--black); padding: 16px; }
+  /* image fills its column width; height follows the photo */
+  .sell-hero figure { flex: 1 1 0; min-width: 0; }
+  .sell-hero figure img { width: 100%; height: auto; }
+
+  .sell-form { width: 100%; max-width: 934px; margin: 0 auto; }
+  .sell-form-head { display: flex; align-items: center; gap: 32px; padding: 19px 16px 16px; background: var(--black); color: var(--white); }
+  .sell-form-head .h1 { flex: 1; }
+  .sell-form-head p { flex: 1; text-align: right; }
+  .sell-form form, .sell-thanks { border: 1px solid var(--black); border-top: 0; padding: 16px; display: flex; flex-direction: column; gap: 32px; }
+  .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .field-row { display: flex; gap: 8px; }
+  .field-row > * { flex: 1 1 0; }
+  .box {
+    width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--black); border-radius: 0; background: var(--white); outline: none;
+    font: 14px/normal var(--ocr); text-transform: uppercase; color: var(--black); -webkit-appearance: none; appearance: none;
+  }
+  /* inputs can't trim to cap height, so nudge the text until the caps sit on the box's optical centre (--box-nudge set from the font's metrics in JS) */
+  .box, .newsletter input { padding-top: calc(var(--box-nudge, 0px) * 2); }
+  .box::placeholder { color: var(--grey); opacity: 1; }
+  .box:focus { border-color: var(--label-blue); }
+  textarea.box { height: 120px; padding: 11px 12px 12px; line-height: 1.2; resize: vertical; }
+  /* long single-line answers: a one-line box that wraps (and grows) when the text or hint doesn't fit, e.g. on mobile */
+  textarea.box.wrap { height: auto; min-height: 40px; resize: none; overflow: hidden; field-sizing: content;
+    padding: calc(10.5px + var(--box-nudge, 0px)) 12px calc(10.5px - var(--box-nudge, 0px)); }
+  .checks { display: flex; flex-direction: column; gap: 8px; }
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; width: fit-content; }
+  .check input { position: absolute; opacity: 0; pointer-events: none; }
+  .check .tick { width: 24px; height: 24px; border: 1px solid var(--black); display: flex; align-items: center; justify-content: center; flex: none; }
+  .check .tick .t { visibility: hidden; }
+  .check input:checked + .tick .t { visibility: visible; }
+  .check input:focus-visible + .tick { outline: 1px solid var(--label-blue); outline-offset: 2px; }
+  .check:hover .tick { border-color: var(--label-blue); }
+  .submit { height: 40px; display: flex; align-items: center; justify-content: center; background: var(--label-blue); color: var(--white); transition: background-color .15s; }
+  .submit:hover, .submit:focus-visible { background: var(--black); }
+  .sell-thanks { align-items: center; text-align: center; padding: 64px 16px; gap: 16px; }
+  .sell-form.sent form { display: none; }
+  .sell-form:not(.sent) .sell-thanks { display: none; }
+
+  @media (max-width: 720px) {
+    .sell { padding-top: 16px; }
+    .sell-hero { flex-direction: column; gap: 32px; }
+    .sell-hero figure { width: 100%; }
+    .sell-form-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .sell-form-head p { text-align: left; }
+    .field-row { flex-direction: column; gap: 32px; }
+    .field-row > * { flex: none; }
+    .field-row.pair { gap: 8px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .cart-drawer, .cart-scrim { transition: none !important; }
     .nav-bg, .nav-rows, .logo, .nav-top { transition: none !important; }
     .rc-track, .acc-body { transition: none !important; }
   }
@@ -363,7 +461,7 @@
   <div class="nav-clip"><div class="nav-rows">
     <nav class="links" aria-label="Primary">
       <a class="nav-link" href="#store"><span class="t">Store</span></a>
-      <a class="nav-link" href="#"><span class="t">sell your vinyl</span></a>
+      <a class="nav-link" href="#sell"><span class="t">sell your vinyl</span></a>
       <a class="nav-link info" href="#"><span class="t">Info</span></a>
     </nav>
     <div class="socials">
@@ -393,7 +491,7 @@
   </div>
   <nav class="links" aria-label="Mobile">
     <a class="nav-link" href="#store"><span class="t">Store</span></a>
-    <a class="nav-link" href="#"><span class="t">sell your vinyl</span></a>
+    <a class="nav-link" href="#sell"><span class="t">sell your vinyl</span></a>
     <a class="nav-link info" href="#"><span class="t">Info</span></a>
   </nav>
   <div class="socials">
@@ -407,6 +505,52 @@
 
 <main class="pdp" id="pdp"></main>
 <section class="recirc" id="recirc" aria-label="Other products"></section>
+
+<main class="sell" id="sell">
+  <section class="sell-hero">
+    <div class="sell-copy">
+      <h1 class="h1">sell your old vinyl collection for cash</h1>
+      <p>We pay top dollar for your used vinyl records</p>
+      <p>We buy all genres<br>LP’s // 12”s // 7”s</p>
+      <p>No quantity too big or too small</p>
+      <p class="boxed">fill out the form below<br>~or~<br>call // text <a href="tel:+19293878244">(929) 387 8244</a></p>
+      <p>we also buy cds, cassettes, magazines, ephemera, + Dj equipment</p>
+    </div>
+    <figure><img src="assets/sell-hero.jpg" alt="A spread of used vinyl record sleeves" width="1000" height="1148" loading="lazy"></figure>
+  </section>
+
+  <section class="sell-form" id="sellForm" aria-labelledby="sellTitle">
+    <div class="sell-form-head"><h2 class="h1" id="sellTitle">sell your vinyl</h2><p>we will get back to you asap</p></div>
+    <form novalidate>
+      <div class="field">
+        <span id="nameLbl">your name*</span>
+        <div class="field-row pair">
+          <input class="box" name="first" placeholder="first name" aria-labelledby="nameLbl" aria-label="First name" autocomplete="given-name" required>
+          <input class="box" name="last" placeholder="last name" aria-label="Last name" autocomplete="family-name" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <label class="field">email*<input class="box" type="email" name="email" placeholder="your email" autocomplete="email" required></label>
+        <label class="field">phone*<input class="box" type="tel" name="phone" placeholder="your phone number" autocomplete="tel" required></label>
+      </div>
+      <label class="field">city or postal code*<input class="box" name="city" placeholder="your city" required></label>
+      <label class="field">genre(s) or format(s)<textarea class="box wrap" rows="1" name="genres" placeholder="I.E. 'Jazz and Rock LP's', 'House 12&quot; Singles', 'Funk 7&quot;s', etc."></textarea></label>
+      <label class="field">Quantity or rough estimate<input class="box" name="qty" placeholder="Number of items"></label>
+      <label class="field">Condition or general vibe<textarea class="box wrap" rows="1" name="condition" placeholder="I.E. 'Pretty worked', 'Beat up sleeves, but clean vinyl', etc."></textarea></label>
+      <label class="field">Additional notes<textarea class="box" name="notes" placeholder="Anything else you want us to know"></textarea></label>
+      <fieldset class="field" style="border:0">
+        <legend style="margin-bottom:8px">Preferred way for us to contact you*</legend>
+        <div class="checks">
+          <label class="check"><input type="checkbox" name="contact" value="text"><span class="tick"><span class="t">x</span></span><span class="t">Phone (text)</span></label>
+          <label class="check"><input type="checkbox" name="contact" value="call"><span class="tick"><span class="t">x</span></span><span class="t">Phone (call)</span></label>
+          <label class="check"><input type="checkbox" name="contact" value="email"><span class="tick"><span class="t">x</span></span><span class="t">email</span></label>
+        </div>
+      </fieldset>
+      <button class="submit" type="submit"><span class="t">submit</span></button>
+    </form>
+    <div class="sell-thanks" role="status"><p class="h1">thank you!</p><p>we got your info and will get back to you asap.</p></div>
+  </section>
+</main>
 
 <footer class="footer">
   <div class="deck">
@@ -499,6 +643,18 @@
 </footer>
 </div>
 
+<div class="cart-scrim" id="cartScrim"></div>
+<aside class="cart-drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+  <div class="cart-head"><span id="cartTitle">your cart [ 0 ]</span><button id="cartClose" aria-label="Close cart">x</button></div>
+  <div class="cart-empty">Your cart is empty :(</div>
+  <div class="cart-body"><div class="cart-list" id="cartList"></div><div class="cart-fade"></div></div>
+  <div class="cart-foot">
+    <p class="note">Taxes &amp; Shipping calculated at checkout</p>
+    <div class="subtotal"><span>subtotal</span><span class="amt" id="cartSubtotal"></span></div>
+    <a class="checkout" href="#" id="checkout"><span class="t">checkout</span></a>
+  </div>
+</aside>
+
 <script src="assets/shop-data.js"></script>
 <script>
 /* ================= Products ================= */
@@ -579,9 +735,76 @@ const SHIPPING = [
   'All sales final / No returns',
   'Contact orders@bluesun.nyc with any issues, questions, or concerns',
 ];
-let cart = 0, homeY = 0, wasPdp = false, keepScroll = false, carry = null;
+let homeY = 0, wasPdp = false, keepScroll = false, carry = null;
 
-function setCart(n) { cart = n; document.querySelectorAll('[data-cart]').forEach(a => a.textContent = `cart [ ${n} ]`); }
+/* ================= Cart (kept in localStorage so it survives reloads) ================= */
+let lines = [];
+try { lines = JSON.parse(localStorage.getItem('bs-cart') || '[]').filter(l => products[l.i]); } catch (e) {}
+const money = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+function optLabel(p, opt) { return p.opt === 'Size' ? (SIZE_NAME[opt] || opt) : opt; }
+function addToCart(p, opt) {
+  const hit = lines.find(l => l.i === p.i && l.opt === opt);
+  hit ? hit.qty++ : lines.push({ i: p.i, opt, qty: 1 });
+  renderCart(); openCart(true);
+}
+function renderCart() {
+  localStorage.setItem('bs-cart', JSON.stringify(lines));
+  const count = lines.reduce((a, l) => a + l.qty, 0);
+  document.querySelectorAll('[data-cart]').forEach(a => a.textContent = `cart [ ${count} ]`);
+  document.getElementById('cartTitle').textContent = `your cart [ ${count} ]`;
+  document.getElementById('cart').classList.toggle('has-items', lines.length > 0);
+  let full = 0, now = 0;
+  document.getElementById('cartList').innerHTML = lines.map((l, k) => {
+    const p = products[l.i];
+    full += (p.was || p.price) * l.qty; now += p.price * l.qty;
+    return `<div class="line-item">
+      <a href="#p/${p.i}" tabindex="-1"><img src="${src(p.img)}" alt=""></a>
+      <div class="li-info">
+        <div><a href="#p/${p.i}">${p.name}</a>
+          ${p.color && SWATCH[p.color.toLowerCase()] ? `<div class="sub">${p.color}</div>` : ''}
+          ${l.opt ? `<div class="sub">${optLabel(p, l.opt)}</div>` : ''}
+          ${p.was ? `<div class="blue">${Math.round((1 - p.price / p.was) * 100)}% off</div>` : ''}
+        </div>
+        <div class="li-row">
+          <div class="qty"><button data-k="${k}" data-d="-1" aria-label="Remove one">-</button><span>${l.qty}</span><button data-k="${k}" data-d="1" aria-label="Add one">+</button></div>
+          <span class="li-price">${p.was ? `<span class="strike">${money(p.was * l.qty)}</span><span class="blue">${money(p.price * l.qty)}</span>` : money(p.price * l.qty)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('cartSubtotal').innerHTML = full > now ? `<span class="strike">${money(full)}</span><span class="blue">${money(now)}</span>` : money(now);
+  syncFade();
+}
+function syncFade() {
+  const list = document.getElementById('cartList');
+  list.parentElement.classList.toggle('more', list.scrollHeight - list.scrollTop - list.clientHeight > 2);
+}
+let lastFocus = null;
+function openCart(open) {
+  const drawer = document.getElementById('cart');
+  if (open) { lastFocus = document.activeElement; document.getElementById('mobileMenu').classList.remove('open'); document.body.classList.remove('menu-open'); }
+  document.body.classList.toggle('cart-open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+  if (open) { syncFade(); setTimeout(() => document.getElementById('cartClose').focus({ preventScroll: true }), 50); }
+  else if (lastFocus) lastFocus.focus({ preventScroll: true });
+}
+document.getElementById('cartList').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]');
+  if (b) {
+    const l = lines[+b.dataset.k]; l.qty += +b.dataset.d;
+    if (l.qty <= 0) lines.splice(+b.dataset.k, 1);
+    renderCart(); return;
+  }
+  if (e.target.closest('a')) openCart(false);
+});
+document.getElementById('cartList').addEventListener('scroll', syncFade, { passive: true });
+document.querySelectorAll('[data-cart]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openCart(true); }));
+document.getElementById('cartClose').addEventListener('click', () => openCart(false));
+document.getElementById('cartScrim').addEventListener('click', () => openCart(false));
+document.getElementById('checkout').addEventListener('click', e => e.preventDefault());
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('cart-open')) openCart(false); });
+window.addEventListener('resize', syncFade);
+renderCart();
 
 function renderPdp(p) {
   const siblings = products.filter(q => q.name === p.name && SWATCH[q.color.toLowerCase()] && q.img !== 'p22');
@@ -666,7 +889,7 @@ function renderPdp(p) {
   }));
 
   atc.addEventListener('click', () => {
-    setCart(cart + 1);
+    addToCart(p, sel ? sel.label : null);
     atc.firstChild.textContent = 'added';
     clearTimeout(atc._t); atc._t = setTimeout(syncAtc, 1200);
   });
@@ -767,19 +990,25 @@ history.scrollRestoration = 'manual';
 function route() {
   const m = location.hash.match(/^#p\/(\d+)$/);
   const p = m && products[+m[1]];
+  const sell = location.hash === '#sell';
+  const sub = !!(p || sell);
+  if (sub && !wasPdp) homeY = window.scrollY;
+  document.body.classList.toggle('is-sub', sub);
+  document.body.classList.toggle('is-pdp', !!p);
+  document.body.classList.toggle('is-sell', sell);
   if (p) {
-    if (!wasPdp) homeY = window.scrollY;
-    document.body.classList.add('is-pdp');
     renderPdp(p);
     document.title = `${p.name} — Blue-Sun`;
     if (!keepScroll) window.scrollTo(0, 0);
+  } else if (sell) {
+    document.title = 'Sell Your Vinyl — Blue-Sun';
+    window.scrollTo(0, 0);
   } else {
-    document.body.classList.remove('is-pdp');
     document.title = 'Blue-Sun — Store';
     if (wasPdp) window.scrollTo(0, homeY);
   }
   keepScroll = false;
-  wasPdp = !!p;
+  wasPdp = sub;
 }
 /* Desktop: put the buy box in the middle of the viewport, but never higher than just under the full nav
    (so the white nav can never cover it when it slides back in), and keep it there while the image scrolls by. */
@@ -796,6 +1025,37 @@ function layoutBuy(target) {
 }
 window.addEventListener('resize', () => layoutBuy());
 window.addEventListener('hashchange', route);
+
+/* ================= Sell your vinyl form ================= */
+(() => {
+  const wrap = document.getElementById('sellForm'), form = wrap.querySelector('form');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const boxes = [...form.querySelectorAll('[required]')];
+    const bad = boxes.filter(b => !b.value.trim() || (b.type === 'email' && !b.checkValidity()));
+    const checks = form.querySelectorAll('input[name="contact"]');
+    const noContact = ![...checks].some(c => c.checked);
+    boxes.forEach(b => b.style.borderColor = bad.includes(b) ? 'var(--brand-blue)' : '');
+    checks.forEach(c => c.nextElementSibling.style.borderColor = noContact ? 'var(--brand-blue)' : '');
+    if (bad.length) { bad[0].focus(); return; }
+    if (noContact) { checks[0].focus(); return; }
+    wrap.classList.add('sent');
+    wrap.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  form.addEventListener('input', e => { if (e.target.style) e.target.style.borderColor = ''; });
+})();
+
+/* Optical centring for text boxes: measure where this font's caps land in a 40px input and nudge them to the middle. */
+document.fonts.ready.then(() => {
+  const probe = document.querySelector('.box') || document.querySelector('.newsletter input');
+  const cs = getComputedStyle(probe), ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
+  const m = ctx.measureText('H');
+  const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent, cap = m.actualBoundingBoxAscent;
+  // line box is centred in the input; caps sit (asc - cap) below its top
+  const capsCentre = (asc + desc) / 2 - (asc - cap) - cap / 2; // >0 means caps sit above centre
+  document.documentElement.style.setProperty('--box-nudge', Math.max(0, capsCentre) + 'px');
+});
 route();
 
 /* ================= Nav: collapse on scroll down, expand on scroll up ================= */
@@ -839,7 +1099,7 @@ route();
   document.querySelectorAll('a[href="#store"]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     setMenu(false);
-    if (document.body.classList.contains('is-pdp')) { homeY = 0; history.pushState(null, '', location.pathname); route(); }
+    if (document.body.classList.contains('is-sub')) { homeY = 0; history.pushState(null, '', location.pathname); route(); }
     const top = document.querySelector('.page').getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }));
