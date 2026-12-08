@@ -125,7 +125,8 @@
   .footer { display: flex; justify-content: space-between; align-items: stretch; padding: 64px var(--pad) 16px; gap: 32px; }
   /* Left: full-width slipmat with the controls directly beneath it */
   .deck { width: 402px; flex: none; display: flex; flex-direction: column; align-self: flex-start; }
-  .deck .platter { display: flex; justify-content: center; }
+  /* clip the spinning square so its rotated corners never widen the page (the disc itself is round) */
+  .deck .platter { display: flex; justify-content: center; overflow: clip; }
   .slipmat {
     width: 100%; aspect-ratio: 1; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
     will-change: transform;
@@ -236,8 +237,106 @@
     body.menu-open { overflow: hidden; }
   }
 
+  /* ================= PDP ================= */
+  .pdp, .recirc { display: none; }
+  body.is-pdp .hero, body.is-pdp .grid { display: none; }
+  body.is-pdp .page { margin-top: 0; }
+  body.is-pdp .pdp { display: flex; }
+  body.is-pdp .recirc { display: block; }
+
+  .pdp { gap: 32px; padding: 16px var(--pad) 0; align-items: stretch; }
+  .pdp-media { flex: 1 1 0; min-width: 0; }
+  .pdp-main { position: relative; aspect-ratio: 1; overflow: hidden; touch-action: pan-y; }
+  .pdp-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s; }
+  .pdp-main img.leaving { opacity: 0; }
+  .pdp-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  /* thumbnails are pinned to the top edge of the details box */
+  .buy { display: flex; align-items: flex-start; gap: 10px; }
+  .thumbs { display: flex; flex-direction: column; gap: 8px; flex: none; }
+  .thumb { width: 64px; height: 64px; border: 1px solid rgba(0,0,0,.2); transition: border-color .15s; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb[aria-current="true"], .thumb:hover, .thumb:focus-visible { border-color: var(--black); }
+
+  .details { width: 459px; flex: none; border: 1px solid var(--black); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .d-title { display: flex; gap: 24px; align-items: flex-start; }
+  .d-title h1 { flex: 1; min-width: 0; font: inherit; text-wrap: pretty; }
+  .d-title .price { white-space: nowrap; display: flex; gap: 8px; }
+  .d-title .was { color: var(--grey); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .d-title .now { color: var(--brand-blue); }
+  .d-rule { height: 1px; background: var(--black); margin: 0 -16px; }
+  .d-body { display: flex; flex-direction: column; gap: 32px; }
+
+  .opt-group { display: flex; flex-direction: column; gap: 4px; }
+  .opt-head { display: flex; justify-content: space-between; gap: 16px; }
+  .opt-head .lbl { color: var(--grey); }
+  /* sizes fill the row; colors use the same five columns so each color is exactly one size swatch wide */
+  .opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .opts.free { display: flex; flex-wrap: wrap; }
+  .opts.free .sw { flex: 1 0 calc((100% - 32px) / 5); padding: 0 8px; }
+  .sw { position: relative; height: 24px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--black); color: var(--black); white-space: nowrap; transition: color .15s, border-color .15s, background-color .15s; }
+  .sw .t { position: relative; z-index: 1; }
+  .sw:hover, .sw:focus-visible { border-color: var(--label-blue); color: var(--label-blue); outline: none; }
+  .sw[aria-pressed="true"] { background: var(--black); color: var(--white); border-color: var(--black); box-shadow: inset 0 0 0 1px var(--white); }
+  .sw.color { background: var(--sw); border-color: transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); color: var(--black); }
+  .sw.color:hover, .sw.color:focus-visible { border-color: rgba(0,0,0,.4); }
+  .sw.color[aria-pressed="true"] { background: var(--sw); border-color: var(--black); box-shadow: inset 0 0 0 1px var(--white); }
+  /* sold out: a hairline from corner to corner */
+  .sw.out::after {
+    content: ""; position: absolute; inset: -1px; z-index: 2; pointer-events: none;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27 preserveAspectRatio=%27none%27%3E%3Cline x1=%270%27 y1=%270%27 x2=%27100%27 y2=%27100%27 stroke=%27black%27 stroke-width=%271%27 vector-effect=%27non-scaling-stroke%27/%3E%3C/svg%3E") 0 0 / 100% 100%;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27 preserveAspectRatio=%27none%27%3E%3Cline x1=%270%27 y1=%270%27 x2=%27100%27 y2=%27100%27 stroke=%27black%27 stroke-width=%271%27 vector-effect=%27non-scaling-stroke%27/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  }
+  .sw.color.out::after { color: var(--black); }
+
+  .atc { height: 40px; display: flex; align-items: center; justify-content: center; background: var(--label-blue); color: var(--white); transition: background-color .15s; }
+  .atc:hover, .atc:focus-visible { background: var(--black); }
+  .atc:disabled { background: var(--grey); cursor: default; }
+
+  .acc-wrap { display: flex; flex-direction: column; }
+  .acc-head { display: flex; justify-content: space-between; width: 100%; text-align: left; color: var(--grey); transition: color .15s; }
+  .acc-head:hover, .acc-head:focus-visible, .acc.open .acc-head { color: var(--black); }
+  .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+  .acc.open .acc-body { grid-template-rows: 1fr; }
+  .acc-body > div { overflow: hidden; }
+  .acc-body ul { list-style: none; padding: 16px 0; }
+  /* hanging indent: a bullet that wraps lines up under the text, not the dash */
+  .acc-body li { padding-left: 2ch; text-indent: -2ch; text-wrap: pretty; }
+
+  /* Recirculation */
+  .recirc { padding: 64px var(--pad) 0; }
+  .recirc h2 { font: inherit; text-align: center; }
+  .recirc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+  .recirc-mobile { display: none; }
+  .rc-head { display: flex; justify-content: space-between; align-items: center; }
+  .rc-head button { width: 24px; height: 24px; transition: opacity .15s; }
+  .rc-head button:hover { opacity: .7; }
+  .rc-head img { width: 24px; height: 24px; }
+  .rc-view { overflow: hidden; margin-top: 8px; touch-action: pan-y; }
+  .rc-track { display: flex; will-change: transform; }
+  .rc-track > .card { flex: 0 0 100%; gap: 12px; }
+  .rc-track .card .info { opacity: 1; }
+  .rc-track img { -webkit-user-drag: none; user-select: none; }
+
+  @media (max-width: 1100px) {
+    .pdp { flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
+    .pdp-side { display: block; }
+    .buy { flex-direction: column; gap: 16px; }
+    .thumbs { flex-direction: row; }
+    .thumb { width: 40px; height: 40px; }
+    .details { width: 100%; }
+  }
+  @media (max-width: 720px) {
+    .pdp { padding-top: 0; max-width: none; }
+    .recirc { padding-top: 64px; }
+    .recirc h2 { line-height: 1.2; }
+    .recirc-desktop { display: none; }
+    .recirc-mobile { display: block; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .nav-bg, .nav-rows, .logo, .nav-top { transition: none !important; }
+    .rc-track, .acc-body { transition: none !important; }
   }
 </style>
 </head>
@@ -265,22 +364,22 @@
   </div></div>
   <div class="nav-top">
     <button class="menu-toggle cta" id="menuOpen" aria-expanded="false" aria-controls="mobileMenu">Menu +</button>
-    <a class="logo" href="#" aria-label="Blue-Sun home">
+    <a class="logo" href="#" data-home aria-label="Blue-Sun home">
       <img class="mark" src="assets/logo-mark.svg" alt="">
       <img class="word" src="assets/logo-word.svg" alt="">
     </a>
-    <a class="cta cart" href="#">cart [ 0 ]</a>
+    <a class="cta cart" href="#" data-cart>cart [ 0 ]</a>
   </div>
 </header>
 
 <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
   <div class="bar">
     <button class="cta" id="menuClose">Menu -</button>
-    <a class="logo" href="#" aria-label="Blue-Sun home">
+    <a class="logo" href="#" data-home aria-label="Blue-Sun home">
       <img class="mark" src="assets/logo-mark.svg" alt="">
       <img class="word" src="assets/logo-word.svg" alt="">
     </a>
-    <a class="cta" href="#">cart [ 0 ]</a>
+    <a class="cta" href="#" data-cart>cart [ 0 ]</a>
   </div>
   <nav class="links" aria-label="Mobile">
     <a class="nav-link" href="#store"><span class="t">Store</span></a>
@@ -295,6 +394,9 @@
 </div>
 
 <main class="grid" id="grid"></main>
+
+<main class="pdp" id="pdp"></main>
+<section class="recirc" id="recirc" aria-label="Other products"></section>
 
 <footer class="footer">
   <div class="deck">
@@ -387,41 +489,58 @@
 </footer>
 </div>
 
+<script src="assets/shop-data.js"></script>
 <script>
 /* ================= Products ================= */
 const products = [
-  { img: 'p4',  alt: "p4-hover.png", name: 'Imagination Flight Short Sleeve', color: 'dark green', price: 42 },
-  { img: 'p1',  name: 'Arc Logo Pocket Tee', color: 'Navy', price: 42, sold: true },
-  { img: 'p3',  alt: "p3-hover.png", name: 'Logo 6-Panel Mesh Hat', color: 'Navy', price: 45, was: 55 },
-  { img: 'p2', alt: 'p2-hover.jpg', name: 'Night Flight Tee', color: 'Ash', price: 42 },
-  { img: 'p5', alt: 'p5-hover.jpg', name: 'Sun Logo Mesh Short', color: 'Forest', price: 58 },
-  { img: 'p6', alt: 'p6-hover.jpg', name: 'Sunburst Long Sleeve', color: 'Blush', price: 48 },
-  { img: 'p7', alt: 'p7-hover.jpg', name: 'Standard Long Sleeve', color: 'Brown', price: 48 },
-  { img: 'p8', alt: 'p8-hover.jpg', name: 'Sunrise Trucker', color: 'White / Yellow', price: 38 },
-  { img: 'p9', alt: 'p9-hover.jpg', name: 'Blue-Sun Water Bottle', color: 'Clear', price: 22 },
-  { img: 'p10', alt: 'p10-hover.jpg', name: 'Sun Logo Tote', color: 'Lime', price: 28 },
-  { img: 'p11', alt: 'p11-hover.jpg', name: 'Sun Logo Tote', color: 'Natural', price: 28 },
-  { img: 'p13', alt: 'p13-hover.jpg', name: 'Sun Logo Tee', color: 'White', price: 42 },
-  { img: 'p15', alt: 'p15-hover.jpg', name: 'Shades Tee', color: 'White', price: 42 },
-  { img: 'p17', alt: 'p17-hover.jpg', name: 'Blue-Sun Slipmat (pair)', color: 'Black', price: 30 },
-  { img: 'p18', alt: 'p18-hover.jpg', name: 'Sun Logo 6-Panel', color: 'Black', price: 36, was: 44 },
-  { img: 'zip-black.jpg', alt: 'zip-black-hover.jpg', name: 'Zip-Up Hooded Sweatshirt', color: 'Black', price: 78 },
-  { img: 'zip-grey.jpg', alt: 'zip-grey-hover.jpg', name: 'Zip-Up Hooded Sweatshirt', color: 'Heather Grey', price: 78 },
-  { img: 'p20', name: 'Incense Sticks', color: 'Original', price: 14 },
-  { img: 'p21', alt: 'p21-hover.jpg', name: 'Incense Sampler', color: '4 Pack', price: 40 },
-  { img: 'p22', alt: 'p22-hover.jpg', name: 'Incense Sampler', color: 'Assorted', price: 40 },
-  { img: 'p23', alt: 'p23-hover.jpg', name: 'Incense Refill Pouch', color: 'Original', price: 18 },
-  { img: 'p24', name: 'Ceramic Incense Holder', color: 'White', price: 24 },
-  { img: 'p25', alt: 'p25-hover.jpg', name: 'International Tote', color: 'Black', price: 30 },
-  { img: 'p26', alt: 'p26-hover.jpg', name: 'International Tote', color: 'Natural', price: 30 },
-  { img: 'p27', alt: 'p27-hover.jpg', name: 'Blue-Sun Radio Vol. 1', color: 'LP', price: 32 },
+  { slug: 'imagination-flight-green', img: 'p4', alt: 'p4-hover.png', gallery: ['pdp-1.png', 'pdp-2.png'], color: 'Dark Green', price: 42 },
+  { slug: 'arc-logo-pocket-tee-navy', img: 'p1', color: 'Navy', price: 42, sold: true },
+  { slug: 'mesh-logo-hat-navy', img: 'p3', alt: 'p3-hover.png', color: 'Navy', price: 45, was: 55 },
+  { slug: 'imagination-flight-grey', img: 'p2', alt: 'p2-hover.jpg', color: 'Ash Grey', price: 42 },
+  { slug: 'mesh-short-green', img: 'p5', alt: 'p5-hover.jpg', color: 'Green', price: 58 },
+  { slug: 'heavyweight-ls-waffle-thermal-dusty-rose', img: 'p6', alt: 'p6-hover.jpg', color: 'Dusty Rose', price: 48 },
+  { slug: 'heavyweight-ls-waffle-thermal-brown', img: 'p7', alt: 'p7-hover.jpg', color: 'Brown', price: 48 },
+  { slug: 'mesh-logo-hat-white', img: 'p8', alt: 'p8-hover.jpg', color: 'White', price: 45 },
+  { slug: 'team-specialized-water-bottle', img: 'p9', alt: 'p9-hover.jpg', color: 'Clear', price: 22 },
+  { slug: 'overprint-tote', img: 'p10', alt: 'p10-hover.jpg', color: 'Natural / Acid Green', price: 28 },
+  { slug: 'acclaimed-logo-tote-natural', img: 'p11', alt: 'p11-hover.jpg', color: 'Natural', price: 28 },
+  { slug: 'logo-short-sleeve-t-shirt-white-acid', img: 'p13', alt: 'p13-hover.jpg', color: 'White', price: 42 },
+  { slug: 'reflection-short-sleeve-t-shirt-white', img: 'p15', alt: 'p15-hover.jpg', color: 'White', price: 42 },
+  { slug: 'twist-logo-slipmat', img: 'p17', alt: 'p17-hover.jpg', color: 'Black', price: 30 },
+  { slug: 'logo-6-panel-hat-black', img: 'p18', alt: 'p18-hover.jpg', color: 'Black', price: 36, was: 44 },
+  { slug: 'zip-up-hooded-sweatshirt-black', img: 'zip-black.jpg', alt: 'zip-black-hover.jpg', color: 'Black', price: 78 },
+  { slug: 'zip-up-hooded-sweatshirt-heather-grey', img: 'zip-grey.jpg', alt: 'zip-grey-hover.jpg', color: 'Heather Grey', price: 78 },
+  { slug: 'blue-sun-kuumba-international-incense-pack-mini', img: 'p20', color: 'Mini: 28 pcs', price: 14 },
+  { slug: 'kuumba-international-incense-pack-mini', img: 'p21', alt: 'p21-hover.jpg', color: 'Mini: 28 pcs', price: 14 },
+  { slug: 'kuumba-international-incense-pack-mini', img: 'p22', alt: 'p22-hover.jpg', color: 'Mini: 28 pcs', price: 14 },
+  { slug: 'kuumba-international-fragrance-paper', img: 'p23', alt: 'p23-hover.jpg', color: 'Ino', price: 18 },
+  { slug: 'acrylic-incense-tray-holder-mini', img: 'p24', color: 'Mini', price: 24 },
+  { slug: 'kuumba-international-blue-sun-tote-black', img: 'p25', alt: 'p25-hover.jpg', color: 'Black', price: 30 },
+  { slug: 'kuumba-international-blue-sun-tote-natural', img: 'p26', alt: 'p26-hover.jpg', color: 'Natural', price: 30 },
+  { slug: 'larry-heard-on-my-way-book', img: 'p27', alt: 'p27-hover.jpg', color: 'Book', price: 32 },
 ];
+const src = f => `assets/${f.includes('.') ? f : f + '.png'}`;
+products.forEach((p, i) => {
+  const d = SHOP[p.slug] || {};
+  p.i = i;
+  p.name = d.title || p.slug;
+  p.bullets = d.bullets || [];
+  p.gallery = p.gallery || [p.img, p.alt, ...(d.extra || [])].filter(Boolean);
+  // Stock per option value. Prototype rule: the homepage's sold flags win; a product the homepage shows
+  // as available but that is fully sold out on the live shop keeps its real sizes, all in stock.
+  if (d.variants) {
+    const live = d.variants.some(v => v[1] > 0);
+    p.opt = d.opt;
+    p.variants = d.variants.map(([label, qty]) => ({ label, qty: p.sold ? 0 : live ? qty : 3 }));
+  }
+  p.out = p.sold || (p.variants ? p.variants.every(v => !v.qty) : false);
+});
 
-document.getElementById('grid').innerHTML = products.map(p => `
-  <a class="card${p.sold ? ' sold' : ''}" href="#">
+const cardHTML = p => `
+  <a class="card${p.sold ? ' sold' : ''}" href="#p/${p.i}">
     <div class="media">
-      <img src="assets/${p.img.includes('.') ? p.img : p.img + '.png'}" alt="${p.name}" loading="lazy">
-      ${p.alt ? `<img class="alt" src="assets/${p.alt}" alt="" loading="lazy">` : ''}
+      <img src="${src(p.img)}" alt="${p.name}" loading="lazy" draggable="false">
+      ${p.alt ? `<img class="alt" src="assets/${p.alt}" alt="" loading="lazy" draggable="false">` : ''}
       ${p.sold ? '<div class="veil"></div><div class="tag"><span class="t">sold out</span></div>' : ''}
     </div>
     <div class="info">
@@ -433,7 +552,210 @@ document.getElementById('grid').innerHTML = products.map(p => `
           : `<span class="sub">$${p.price}</span>`}
       </div>
     </div>
-  </a>`).join('');
+  </a>`;
+document.getElementById('grid').innerHTML = products.map(cardHTML).join('');
+
+/* ================= Router: #p/<n> opens a product, anything else is the store ================= */
+const SWATCH = {
+  'dark green': '#323d33', 'ash grey': '#e3e3e3', 'navy': '#314565', 'white': '#ffffff', 'black': '#141414',
+  'green': '#1d4d33', 'dusty rose': '#ebcfc6', 'brown': '#5b4434', 'heather grey': '#b9b9b9', 'natural': '#eee6d3', 'clear': '#eef3f6',
+};
+const SIZE_NAME = { 'Small': 'small', 'Medium': 'medium', 'Large': 'large', 'X-Large': 'xl', '2X-Large': '2xl' };
+const SIZE_ABBR = { 'Small': 's', 'Medium': 'M', 'Large': 'L', 'X-Large': 'xL', '2X-Large': '2XL' };
+const SHIPPING = [
+  'Shipping is only available within the USA (continental 48 states)',
+  'All orders will be processed and shipped within 3 business days of purchase',
+  'All sales final / No returns',
+  'Contact orders@bluesun.nyc with any issues, questions, or concerns',
+];
+let cart = 0, homeY = 0, wasPdp = false, keepScroll = false, carry = null;
+
+function setCart(n) { cart = n; document.querySelectorAll('[data-cart]').forEach(a => a.textContent = `cart [ ${n} ]`); }
+
+function renderPdp(p) {
+  const siblings = products.filter(q => q.name === p.name && SWATCH[q.color.toLowerCase()] && q.img !== 'p22');
+  const showColors = p.opt !== 'Color' && siblings.length && SWATCH[p.color.toLowerCase()];
+  // keep the shopper's size when they switch color; otherwise start on the first size in stock
+  let sel = null;
+  if (p.variants) {
+    sel = p.variants.find(v => v.label === carry) || p.variants.find(v => v.qty) || p.variants[0];
+  }
+  carry = null;
+  const optName = p.opt ? p.opt.toLowerCase() : '';
+  const optVal = v => p.opt === 'Size' ? SIZE_NAME[v.label] || v.label : v.label;
+  const optAbbr = v => p.opt === 'Size' ? SIZE_ABBR[v.label] || v.label : v.label;
+  const priceHTML = p.was ? `<span class="was">$${p.was}</span><span class="now">$${p.price}</span>` : `$${p.price}`;
+  const list = items => `<ul>${items.map(b => `<li>- ${b}</li>`).join('')}</ul>`;
+  const multi = p.gallery.length > 1;
+
+  document.getElementById('pdp').innerHTML = `
+    <div class="pdp-media"><div class="pdp-main" id="pdpMain"><img src="${src(p.gallery[0])}" alt="${p.name}, ${p.color}"></div></div>
+    <div class="pdp-side"><div class="buy">
+      ${multi ? `<div class="thumbs" role="group" aria-label="Product images">${p.gallery.map((g, k) => `
+        <button class="thumb" data-k="${k}" aria-current="${k === 0}" aria-label="Image ${k + 1} of ${p.gallery.length}"><img src="${src(g)}" alt=""></button>`).join('')}
+      </div>` : ''}
+      <div class="details">
+        <div class="d-title"><h1>${p.name}</h1><span class="price">${p.sold ? '<span class="now">sold out</span>' : priceHTML}</span></div>
+        <div class="d-rule"></div>
+        <div class="d-body">
+          ${showColors ? `<div class="opt-group">
+            <div class="opt-head"><span class="lbl">color:</span><span class="val">${p.color}</span></div>
+            <div class="opts">${siblings.map(q => `
+              <button class="sw color${q.out ? ' out' : ''}" style="--sw:${SWATCH[q.color.toLowerCase()]}" data-goto="${q.i}"
+                aria-pressed="${q === p}" aria-label="${q.color}${q.out ? ' (sold out)' : ''}"></button>`).join('')}
+            </div></div>` : ''}
+          ${p.variants ? `<div class="opt-group">
+            <div class="opt-head"><span class="lbl">${optName}:</span><span class="val" id="optVal">${optVal(sel)}</span></div>
+            <div class="opts${p.opt === 'Size' ? '' : ' free'}" id="opts">${p.variants.map(v => `
+              <button class="sw${v.qty ? '' : ' out'}" data-label="${v.label}" aria-pressed="${v === sel}"
+                aria-label="${optVal(v)}${v.qty ? '' : ' (sold out)'}"><span class="t">${optAbbr(v)}</span></button>`).join('')}
+            </div></div>` : ''}
+          <button class="atc" id="atc"><span class="t"></span></button>
+          <div class="acc-wrap">
+            <div class="acc"><button class="acc-head" aria-expanded="false"><span>product info</span><span class="sign">+</span></button>
+              <div class="acc-body"><div>${list(p.bullets)}</div></div></div>
+            <div class="acc"><button class="acc-head" aria-expanded="false"><span>shipping &amp; returns</span><span class="sign">+</span></button>
+              <div class="acc-body"><div>${list(SHIPPING)}</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>`;
+
+  const root = document.getElementById('pdp');
+  const atc = root.querySelector('#atc');
+  const syncAtc = () => {
+    const out = p.sold || (sel ? !sel.qty : false);
+    atc.disabled = out;
+    atc.firstChild.textContent = out ? 'sold out' : 'add to cart';
+  };
+  syncAtc();
+
+  // gallery
+  let k = 0;
+  const main = root.querySelector('#pdpMain img');
+  const show = n => {
+    k = (n + p.gallery.length) % p.gallery.length;
+    main.src = src(p.gallery[k]);
+    root.querySelectorAll('.thumb').forEach(t => t.setAttribute('aria-current', String(+t.dataset.k === k)));
+  };
+  root.querySelectorAll('.thumb').forEach(t => t.addEventListener('click', () => show(+t.dataset.k)));
+  if (multi) swipe(root.querySelector('#pdpMain'), dir => show(k + dir));
+
+  // options
+  root.querySelectorAll('#opts .sw').forEach(b => b.addEventListener('click', () => {
+    sel = p.variants.find(v => v.label === b.dataset.label);
+    root.querySelectorAll('#opts .sw').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    root.querySelector('#optVal').textContent = optVal(sel);
+    syncAtc();
+  }));
+  root.querySelectorAll('.sw.color').forEach(b => b.addEventListener('click', () => {
+    if (+b.dataset.goto === p.i) return;
+    keepScroll = true; carry = sel && sel.label;
+    location.replace('#p/' + b.dataset.goto);
+  }));
+
+  atc.addEventListener('click', () => {
+    setCart(cart + 1);
+    atc.firstChild.textContent = 'added';
+    clearTimeout(atc._t); atc._t = setTimeout(syncAtc, 1200);
+  });
+
+  root.querySelectorAll('.acc').forEach(acc => {
+    const head = acc.querySelector('.acc-head');
+    head.addEventListener('click', () => {
+      const open = !acc.classList.contains('open');
+      acc.classList.toggle('open', open);
+      head.setAttribute('aria-expanded', String(open));
+      head.querySelector('.sign').textContent = open ? '-' : '+';
+    });
+  });
+
+  renderRecirc(p);
+}
+
+/* "Other": three neighbours on desktop; on mobile an endless one-up carousel of everything else */
+function renderRecirc(p) {
+  const others = [];
+  for (let n = 1; n < products.length; n++) {
+    const q = products[(p.i + n) % products.length];
+    if (q.name !== p.name) others.push(q);
+  }
+  const arrow = d => `<button data-dir="${d}" aria-label="${d < 0 ? 'Previous' : 'Next'} product"><img src="assets/arrow-${d < 0 ? 'left' : 'right'}.svg" alt=""></button>`;
+  const el = document.getElementById('recirc');
+  el.innerHTML = `
+    <div class="recirc-desktop"><h2>other</h2><div class="recirc-grid">${others.slice(0, 3).map(cardHTML).join('')}</div></div>
+    <div class="recirc-mobile">
+      <div class="rc-head">${arrow(-1)}<h2>other</h2>${arrow(1)}</div>
+      <div class="rc-view"><div class="rc-track">${[others[others.length - 1], ...others, others[0]].map(cardHTML).join('')}</div></div>
+    </div>`;
+  carousel(el.querySelector('.recirc-mobile'), others.length);
+}
+
+function carousel(root, n) {
+  const track = root.querySelector('.rc-track'), view = root.querySelector('.rc-view');
+  let i = 1, busy = false;
+  const go = (to, animate = true) => {
+    i = to;
+    track.style.transition = animate ? 'transform .45s var(--ease)' : 'none';
+    track.style.transform = `translateX(${-i * 100}%)`;
+  };
+  go(1, false);
+  // the ends are clones: once the slide lands on one, jump silently to its twin so it never runs out
+  track.addEventListener('transitionend', () => {
+    busy = false;
+    if (i === 0) go(n, false);
+    if (i === n + 1) go(1, false);
+  });
+  const step = d => { if (busy) return; busy = true; go(i + d); };
+  root.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => step(+b.dataset.dir)));
+  swipe(view, step, dx => {
+    track.style.transition = 'none';
+    track.style.transform = `translateX(calc(${-i * 100}% + ${dx}px))`;
+  }, () => go(i));
+}
+
+// horizontal swipe: onStep(+1/-1) past a threshold; optional live drag + snap-back
+function swipe(el, onStep, onDrag, onCancel) {
+  let x0 = null, y0 = 0, dx = 0, horizontal = null;
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; x0 = e.clientX; y0 = e.clientY; dx = 0; horizontal = null; });
+  el.addEventListener('pointermove', e => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    if (horizontal === null && (Math.abs(dx) > 6 || Math.abs(e.clientY - y0) > 6)) horizontal = Math.abs(dx) > Math.abs(e.clientY - y0);
+    if (horizontal && onDrag) onDrag(dx);
+  });
+  const end = () => {
+    if (x0 === null) return;
+    if (horizontal && Math.abs(dx) > 40) onStep(dx < 0 ? 1 : -1);
+    else if (horizontal && onCancel) onCancel();
+    x0 = null;
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  // a swipe that ends on a card shouldn't also open it
+  el.addEventListener('click', e => { if (horizontal && Math.abs(dx) > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+history.scrollRestoration = 'manual';
+function route() {
+  const m = location.hash.match(/^#p\/(\d+)$/);
+  const p = m && products[+m[1]];
+  if (p) {
+    if (!wasPdp) homeY = window.scrollY;
+    document.body.classList.add('is-pdp');
+    renderPdp(p);
+    document.title = `${p.name} — Blue-Sun`;
+    if (!keepScroll) window.scrollTo(0, 0);
+  } else {
+    document.body.classList.remove('is-pdp');
+    document.title = 'Blue-Sun — Store';
+    if (wasPdp) window.scrollTo(0, homeY);
+  }
+  keepScroll = false;
+  wasPdp = !!p;
+}
+window.addEventListener('hashchange', route);
+route();
 
 /* ================= Nav: collapse on scroll down, expand on scroll up ================= */
 (() => {
@@ -465,10 +787,18 @@ document.getElementById('grid').innerHTML = products.map(p => `
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   matchMedia('(min-width: 721px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 
+  // Logo → top of the homepage, from anywhere
+  document.querySelectorAll("[data-home]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); setMenu(false); homeY = 0;
+    if (location.hash) history.pushState(null, "", location.pathname);
+    route(); window.scrollTo(0, 0);
+  }));
+
   // "Store" → top of the store: the point where the nav docks and the product grid starts right below it.
   document.querySelectorAll('a[href="#store"]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     setMenu(false);
+    if (document.body.classList.contains('is-pdp')) { homeY = 0; history.pushState(null, '', location.pathname); route(); }
     const top = document.querySelector('.page').getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }));
