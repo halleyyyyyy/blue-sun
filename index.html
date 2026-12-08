@@ -501,6 +501,8 @@
   .mix .media:hover img, .mix .media:focus-visible img, .mix.current img { opacity: .5; }
   .mix .media:hover .tag, .mix .media:focus-visible .tag, .mix.current .tag { opacity: 1; }
   .mix .name { cursor: pointer; }
+  .mix .tag { gap: 10px; }
+  .mix .tag svg { width: 10px; height: 10px; flex: none; overflow: visible; }
   .mix .listen { display: flex; align-items: center; gap: 8px; width: fit-content; transition: color .15s; }
   .mix .listen:hover, .mix .listen:focus-visible { color: var(--label-blue); }
   .sc-frame { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; }
@@ -1146,13 +1148,18 @@ const Radio = (() => {
     };
   };
   let i = -1, playing = false, rel = 0, dragging = false, widget = null, ready = null;
+  // outline icons from the Figma tag (1.2px line, white)
+  const ICON = {
+    play: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.85 1.34 L8.35 5 L1.85 8.66 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="miter"/></svg>',
+    pause: '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.6" y="1.27" width="2.4" height="7.46" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="6" y="1.27" width="2.4" height="7.46" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+  };
 
   function render() {
     grid.innerHTML = MIXES.map((m, k) => { const { name, date } = meta(m); return `
       <article class="mix" data-k="${k}">
         <button class="media" data-play="${k}" aria-label="Play ${name}">
           <img src="${m.art || `assets/mix-${m.id}.jpg`}" alt="" loading="lazy">
-          <div class="tag"><span class="t">play</span></div>
+          <div class="tag"><span class="t">play</span>${ICON.play}</div>
         </button>
         <div><p class="name" data-play="${k}">${name}</p><p>${date}</p></div>
         <a class="listen" href="${m.url}" target="_blank" rel="noopener">listen on sound cloud<span class="ne" aria-hidden="true"></span></a>
@@ -1215,9 +1222,9 @@ const Radio = (() => {
     const text = i < 0 ? '' : (({ name, date }) => `now playing: ${name} ${date}`)(meta(MIXES[i]));
     if (label.dataset.text !== text) { label.dataset.text = text; label.innerHTML = `<span class="run"><span>${text}</span></span>`; fit(); }
     grid.querySelectorAll('.mix').forEach(el => {
-      const on = +el.dataset.k === i, t = el.querySelector('.tag .t');
+      const on = +el.dataset.k === i, tag = el.querySelector('.tag'), mode = on && playing ? 'pause' : 'play';
       el.classList.toggle('current', on && playing);
-      t.textContent = on && playing ? 'pause' : 'play';
+      if (tag.dataset.mode !== mode) { tag.dataset.mode = mode; tag.innerHTML = `<span class="t">${mode}</span>${ICON[mode]}`; }
       el.querySelector('.media').setAttribute('aria-label', `${on && playing ? 'Pause' : 'Play'} ${meta(MIXES[+el.dataset.k]).name}`);
     });
     paintFill();
