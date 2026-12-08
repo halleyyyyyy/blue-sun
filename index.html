@@ -481,7 +481,9 @@
   .scrub { grid-area: bar; position: relative; height: 24px; border: 1px solid var(--black); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
   .scrub.on { cursor: pointer; }
   .scrub .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--brand-blue); }
-  .scrub .label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 2px; white-space: nowrap; pointer-events: none; }
+  .scrub .label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; pointer-events: none; }
+  /* trim the line box to the caps so they sit on the bar's true centre */
+  .scrub .label .run > span { display: block; line-height: 1; text-box: trim-both cap alphabetic; }
   .scrub:focus-visible { outline: 1px solid var(--label-blue); outline-offset: 2px; }
   /* title too long for the bar: scroll it (two copies, so the loop is seamless) */
   .scrub .label.marquee { justify-content: flex-start; }
